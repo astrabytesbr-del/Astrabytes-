@@ -32,7 +32,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { criarPush } from './push.js';
 
-const PONTE_VERSAO = '1.5';   // aparece em /estado e no app (Integrações): confirma que o container foi reconstruído
+const PONTE_VERSAO = '1.6';   // aparece em /estado e no app (Integrações): confirma que o container foi reconstruído
 const env = process.env;
 const EVO = String(env.EVOLUTION_URL || 'http://evolution:8080').replace(/\/$/, '');
 const APIKEY = env.EVOLUTION_APIKEY || '';
@@ -388,7 +388,8 @@ function corsDe(req) {
   if (!o) return {};
   // localhost do PC e o app do celular (Capacitor: https://localhost no Android, capacitor://localhost no iPhone).
   const local = /^https?:\/\/(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/.test(o) || /^(capacitor|ionic):\/\/localhost$/.test(o);
-  if (ORIGENS.includes('*') || ORIGENS.includes(o) || (!ORIGENS.length && local)) {
+  // local é sempre aceito (dev e celular); APP_ORIGINS soma o painel publicado.
+  if (local || ORIGENS.includes('*') || ORIGENS.includes(o)) {
     return { 'Access-Control-Allow-Origin': o, Vary: 'Origin', 'Access-Control-Allow-Headers': 'content-type, x-bridge-token', 'Access-Control-Allow-Methods': 'GET, POST, OPTIONS' };
   }
   return null;

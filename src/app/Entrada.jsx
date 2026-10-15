@@ -22,6 +22,22 @@ function aplicarPerfil(perfil) {
   if (!perfil) return;
   if (perfil.nome) CURRENT_USER.nome = perfil.nome;
   if (perfil.papel) CURRENT_USER.papel = PAPEIS[perfil.papel] || perfil.papel;
+  // Liga o login à pessoa da Equipe (public.users.colaborador_id): é quem
+  // assume atendimentos, recebe tarefas e aparece como autor.
+  if (perfil.colaborador_id) CURRENT_USER.colaborador_id = perfil.colaborador_id;
+}
+
+/** Diz o que falta, em vez de um "não deu" genérico. */
+function motivoDoErro(e) {
+  const m = `${e?.code || ''} ${e?.message || ''}`;
+  if (/invalid.*(credential|login)/i.test(m)) return 'E-mail ou senha não conferem. O login é o usuário criado em Authentication → Users deste projeto (não a conta do site do Supabase).';
+  if (/email not confirmed/i.test(m)) return 'Este e-mail ainda não foi confirmado. No Supabase: Authentication → Users → … → Confirm user (ou crie marcando "Auto Confirm User").';
+  if (/PGRST205|42P01|does not exist|could not find the table/i.test(m)) return 'O banco ainda não tem as tabelas do app. Rode "npm run banco:interno" e tente de novo.';
+  if (/Seu usuário/.test(m)) return 'Seu login existe, mas ainda não está ligado à empresa. Rode bancos/interno/primeiro_acesso.sql (com o seu e-mail) no SQL Editor.';
+  if (/42501|permission denied|row-level security/i.test(m)) return 'O banco recusou o acesso (permissão). Confira se o seu usuário está ativo em public.users.';
+  if (/invalid api key|apikey|JWT/i.test(m)) return 'A chave do Supabase no .env.local não confere com o projeto. Confira VITE_SUPABASE_URL e VITE_SUPABASE_ANON_KEY e reinicie o npm run dev.';
+  if (/fetch|network|Failed to/i.test(m)) return 'Não conseguimos falar com o Supabase. Confira a internet e a VITE_SUPABASE_URL do .env.local.';
+  return `Não conseguimos entrar: ${e?.message || 'erro desconhecido'}`;
 }
 
 export function useSessao() {
@@ -57,10 +73,8 @@ export function useSessao() {
         await entrar(email, senha);
         await conectarCom(await perfilAtual());
       } catch (e) {
-        const msg = /invalid/i.test(e?.message || '')
-          ? 'E-mail ou senha não conferem. Tente de novo.'
-          : (e?.message?.startsWith('Seu usuário') ? e.message : 'Não conseguimos entrar agora. Confira a internet e tente de novo.');
-        setEstado((s) => ({ ...s, carregando: false, erro: msg }));
+        console.error('[entrada]', e);
+        setEstado((s) => ({ ...s, carregando: false, erro: motivoDoErro(e) }));
       }
     },
     usarLocal() {

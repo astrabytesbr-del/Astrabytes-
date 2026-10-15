@@ -32,6 +32,7 @@ export async function perfilAtual() {
   if (!supabase) return null;
   const { data: { session } } = await supabase.auth.getSession();
   if (!session) return null;
-  const { data } = await supabase.from('users').select('*').eq('id', session.user.id).maybeSingle();
+  const { data, error } = await supabase.from('users').select('*').eq('id', session.user.id).maybeSingle();
+  if (error) throw error;   // tabela faltando, RLS… — a Entrada explica o motivo
   return data || { id: session.user.id, email: session.user.email, nome: (session.user.email || '').split('@')[0] };
 }

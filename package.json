@@ -18,7 +18,17 @@
     "mobile:build": "vite build --mode mobile && cap sync",
     "mobile:android": "npm run mobile:build && cap open android",
     "mobile:ios": "npm run mobile:build && cap open ios",
-    "mobile:rodar": "npm run mobile:build && cap run android"
+    "mobile:rodar": "npm run mobile:build && cap run android",
+    "banco:interno:ligar": "node bancos/sb.mjs link --project-ref vcshisnhmkuxapvlhozg --workdir bancos/interno",
+    "banco:interno:nova": "node bancos/sb.mjs migration new --workdir bancos/interno",
+    "banco:interno:testar": "node bancos/sb.mjs db push --dry-run --workdir bancos/interno",
+    "banco:interno": "node bancos/sb.mjs db push --workdir bancos/interno",
+    "banco:interno:status": "node bancos/sb.mjs migration list --workdir bancos/interno",
+    "banco:comercial:ligar": "node bancos/sb.mjs link --project-ref vdsvcjughzpvqtbrdbtp --workdir bancos/comercial",
+    "banco:comercial:nova": "node bancos/sb.mjs migration new --workdir bancos/comercial",
+    "banco:comercial:testar": "node bancos/sb.mjs db push --dry-run --workdir bancos/comercial",
+    "banco:comercial": "node bancos/sb.mjs db push --workdir bancos/comercial",
+    "banco:comercial:status": "node bancos/sb.mjs migration list --workdir bancos/comercial"
   },
   "dependencies": {
     "@capacitor/android": "^8.5.3",
