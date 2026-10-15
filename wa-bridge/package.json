@@ -1,0 +1,9 @@
+{
+  "name": "astrabytes-wa-bridge",
+  "version": "1.0.0",
+  "description": "Ponte entre o AstraBytes e a Evolution API (WhatsApp): webhook, fila anti-ban, ticks, plantão. Sem dependências.",
+  "type": "module",
+  "main": "server.js",
+  "engines": { "node": ">=20" },
+  "scripts": { "start": "node --env-file=.env server.js" }
+}

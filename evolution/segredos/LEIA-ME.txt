@@ -1,0 +1,8 @@
+Coloque aqui (NÃO versionar — a pasta está no .gitignore):
+
+  firebase-conta-servico.json  Firebase → Configurações do projeto → Contas de serviço
+                               → Gerar nova chave privada (push no Android)
+  AuthKey.p8                   developer.apple.com → Keys → "+" → Apple Push
+                               Notifications service (push no iPhone)
+
+Depois: docker compose up -d --build wa-bridge

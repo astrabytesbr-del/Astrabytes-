@@ -1,0 +1,101 @@
+/* =========================================================
+   QUADRO NO CELULAR — NcQuadroMovel, NcCartaoMovel
+   Mesma porcelana do .nc-card e as mesmas cápsulas do .nc-chip:
+   só muda a composição (uma etapa por vez). Só tokens.
+   ========================================================= */
+
+.nc-qm { display: flex; flex-direction: column; height: 100%; min-height: 0; }
+
+/* Barra do quadro no celular: uma linha, sem quebrar. */
+.nc-qm-barra { display: flex; align-items: center; gap: 8px; flex: 1 1 100%; min-width: 0; flex-wrap: nowrap; }
+.nc-qm-barra > .nc-spacer { display: block; flex: 1 1 auto; }
+.nc-qm-barra > .nc-chip { flex: 0 1 auto; min-width: 0; }
+.nc-qm-barra > .nc-chip svg { flex: 0 0 auto; }
+.nc-qm-barra > .nc-chip:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* Abas de etapa — cápsulas com contador; rolam de lado sem barra. */
+.nc-qm-abas {
+  flex: 0 0 auto; display: flex; gap: 8px; overflow-x: auto;
+  padding: 10px 12px 8px; scrollbar-width: none;
+  border-bottom: 1px solid var(--nc-line);
+}
+.nc-qm-abas::-webkit-scrollbar { display: none; }
+.nc-qm-aba {
+  position: relative; flex: 0 0 auto; display: inline-flex; align-items: center; gap: 8px;
+  min-height: 40px; padding: 0 14px; border-radius: var(--nc-radius-capsule);
+  border: 1px solid var(--nc-border); background: var(--nc-surface-1);
+  box-shadow: var(--nc-inset); color: var(--nc-text-soft);
+  font: inherit; font-size: 14px; font-weight: 550; cursor: pointer; white-space: nowrap;
+  transition: background var(--nc-t) ease, color var(--nc-t) ease, border-color var(--nc-t) ease;
+}
+.nc-qm-aba[aria-selected='true'] {
+  color: var(--nc-text); border-color: var(--nc-accent-hover);
+  background: var(--nc-accent-soft);
+  box-shadow: 0 0 0 3px var(--nc-accent-selection), var(--nc-inset);
+}
+.nc-qm-aba:focus-visible { outline: 3px solid var(--nc-accent-focus); outline-offset: 2px; }
+.nc-qm-conta {
+  font-size: 12px; font-weight: 600; padding: 1px 8px; border-radius: var(--nc-radius-capsule);
+  background: var(--nc-reflex-forte); border: 1px solid var(--nc-border); color: var(--nc-text-soft);
+}
+.nc-qm-aba.cheia .nc-qm-conta { color: var(--nc-warning-strong); border-color: var(--nc-warning); background: var(--nc-warning-soft); }
+.nc-qm-alerta {
+  width: 8px; height: 8px; border-radius: 50%; background: var(--nc-coral);
+  box-shadow: 0 0 0 2px var(--nc-surface-1);
+}
+
+/* Páginas lado a lado, com encaixe: deslizar a lista troca de etapa. */
+.nc-qm-paginas {
+  flex: 1 1 auto; min-height: 0; display: flex;
+  overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory;
+  scrollbar-width: none; overscroll-behavior-x: contain;
+}
+.nc-qm-paginas::-webkit-scrollbar { display: none; }
+.nc-qm-pagina {
+  flex: 0 0 100%; min-width: 0; scroll-snap-align: start; scroll-snap-stop: always;
+  overflow-y: auto; padding: 12px 12px 96px;
+  display: flex; flex-direction: column; gap: 10px;
+}
+.nc-qm-pagina > small { text-align: center; color: var(--nc-text-soft); font-size: 13px; }
+
+/* Mouse: arrastando um card, as abas viram alvo; puxando o fundo, sem encaixe. */
+.nc-qm.arrastando .nc-qm-aba { border-style: dashed; }
+.nc-qm-aba.alvo { border-style: solid; border-color: var(--nc-accent-focus); box-shadow: 0 0 0 4px var(--nc-accent-glow), var(--nc-inset); color: var(--nc-text); }
+.nc-qm-paginas.puxando { scroll-snap-type: none; cursor: grabbing; user-select: none; }
+.nc-qm-card[draggable='true'] { cursor: grab; }
+.nc-qm-card.arrastado { opacity: .55; }
+
+/* Card — a porcelana do .nc-card, mais baixo, largura toda. */
+.nc-qm-card {
+  display: flex; align-items: stretch; gap: 4px;
+  border-radius: var(--nc-radius-sm); border: 1px solid var(--nc-border);
+  background: var(--nc-porcelain); box-shadow: var(--nc-inset), 0 4px 9px var(--nc-sombra-suave);
+  transition: transform var(--nc-t) ease, box-shadow var(--nc-t) ease;
+}
+.nc-qm-card.selecionado { border-color: var(--nc-accent-hover); box-shadow: 0 0 0 3px var(--nc-accent-selection), var(--nc-lift-1); }
+.nc-qm-card:active { transform: translateY(var(--nc-motion-press-y)) scale(var(--nc-motion-scale-press)); }
+.nc-qm-card-abrir {
+  flex: 1 1 auto; min-width: 0; text-align: left; display: flex; flex-direction: column; gap: 7px;
+  padding: 12px 4px 12px 14px; border: 0; background: none; color: var(--nc-text); font: inherit; cursor: pointer;
+  border-radius: var(--nc-radius-sm);
+  -webkit-touch-callout: none; user-select: none;
+}
+.nc-qm-card-abrir:focus-visible { outline: 3px solid var(--nc-accent-focus); outline-offset: 2px; }
+.nc-qm-card-titulo {
+  font-size: 15px; font-weight: 600; line-height: 1.3;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+.nc-qm-card-meta { display: flex; align-items: center; gap: 6px; flex-wrap: nowrap; overflow: hidden; }
+.nc-qm-card-meta .nc-tag { flex: 0 0 auto; }
+.nc-qm-card-rodape { display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--nc-text-soft); }
+.nc-qm-card-rodape .atrasada { color: var(--nc-danger-strong); font-weight: 600; }
+.nc-qm-card-lado { margin-left: auto; display: inline-flex; }
+.nc-qm-card-mover { align-self: center; margin-right: 6px; min-width: var(--nc-touch-min); min-height: var(--nc-touch-min); }
+
+/* Linha de etapa cheia no "Mover para…": indisponível, mas legível. */
+.nc-row:disabled { cursor: not-allowed; opacity: .6; transform: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .nc-qm-aba, .nc-qm-card { transition: none; }
+  .nc-qm-paginas { scroll-behavior: auto; }
+}

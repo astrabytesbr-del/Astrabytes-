@@ -1,0 +1,138 @@
+/* =========================================================
+   CARD DE MENU — COMPONENTE CANÔNICO
+   =========================================================
+
+   Esta é a ÚNICA definição visual de card de menu do sistema.
+   Toda tela de menu (principal, Vendas, Produtos, Financeiro…)
+   usa <MenuCard>, que consome exatamente estas regras.
+
+   REGRA: nunca duplicar, redefinir ou "adaptar" este card em
+   uma tela específica. Se um menu precisa de algo diferente,
+   a mudança acontece AQUI e vale para todos ao mesmo tempo.
+
+   O reconhecimento visual do Neo Classic depende disso: o
+   usuário aprende o sistema por posição, cor, ícone e tamanho
+   (guia, seção 3.5). Um card com aparência distinta em outra
+   tela quebra esse aprendizado.
+
+   O grid que posiciona os cards (.channel-grid) também é único
+   e vive em components/chrome.css. A tela só decide quais cards
+   existem — nunca o tamanho nem a aparência deles.
+   ========================================================= */
+
+.channel {
+  position: relative;
+  border: 1px solid var(--nc-sombra-media);
+  border-radius: 28px;
+  cursor: pointer;
+  overflow: hidden;
+  background: linear-gradient(180deg, var(--nc-reflex-forte) 0%, var(--nc-surface-2) 55%, var(--nc-surface-2) 100%);
+  box-shadow:
+    0 7px 0 var(--nc-sombra-contato),
+    0 15px 24px var(--nc-sombra-suave),
+    inset 0 2px 0 var(--nc-surface-1),
+    inset 0 -1px 0 var(--nc-sombra-contato);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: .4vh;
+  font-family: inherit;
+  /* Curva e duração vêm do registro de movimento (Fonte 17):
+     hover e seleção usam `normal` com a curva padrão. */
+  transition: transform var(--nc-motion-normal) var(--nc-ease-standard),
+              box-shadow var(--nc-motion-normal) var(--nc-ease-standard),
+              border-color var(--nc-motion-normal) var(--nc-ease-standard);
+  animation: rise var(--nc-motion-confirm) var(--nc-ease-enter) both;
+  animation-delay: var(--delay, 0ms);
+}
+
+/* Reflexo superior — a porcelana vitrificada */
+.channel::before {
+  content: '';
+  position: absolute;
+  inset: 4px 7px auto;
+  height: 47%;
+  border-radius: 23px 23px 46% 46%;
+  background: linear-gradient(180deg, var(--nc-reflex-forte), var(--nc-reflex-suave));
+  pointer-events: none;
+}
+
+/* O card sobe 3 px — o valor do token, não um número escolhido
+   por tela — e o ícone escala 1.025. É a "tela de referência"
+   da seção 53 da Fonte 17, aplicada. */
+.channel:hover {
+  transform: translateY(var(--nc-motion-lift-card));
+  box-shadow: 0 9px 0 var(--nc-sombra-contato), 0 20px 32px var(--nc-sombra-contato), inset 0 2px 0 var(--nc-surface-1);
+}
+
+.channel:active {
+  transform: translateY(var(--nc-motion-press-y)) scale(var(--nc-motion-scale-press));
+  box-shadow: 0 2px 0 var(--nc-sombra-contato), inset 0 2px 8px var(--nc-sombra-contato);
+}
+
+/* Estado selecionado — contorno luminoso, sempre azul, em toda tela */
+.channel.selected {
+  border: 3px solid var(--nc-accent-focus);
+  box-shadow:
+    0 0 0 5px var(--nc-reflex-forte),
+    0 0 24px var(--nc-accent-border),
+    0 8px 0 var(--nc-accent-shadow),
+    inset 0 0 18px var(--nc-accent-glow);
+}
+
+.channel:focus-visible { outline: 3px solid var(--nc-accent-focus); outline-offset: 4px; }
+
+.channel.empty { cursor: default; opacity: .62; }
+.channel.empty:hover { transform: none; }
+
+.channel:disabled { cursor: not-allowed; filter: saturate(.3); opacity: .6; }
+.channel:disabled:hover { transform: none; box-shadow: 0 7px 0 var(--nc-sombra-contato), 0 15px 24px var(--nc-sombra-suave), inset 0 2px 0 var(--nc-surface-1); }
+
+/* Ícone — grande, colorido, sempre no mesmo tamanho */
+.channel-icon {
+  position: relative;
+  z-index: 1;
+  width: clamp(55px, 6vw, 98px);
+  height: clamp(55px, 6vw, 98px);
+  display: grid;
+  place-items: center;
+  filter: drop-shadow(0 7px 4px var(--nc-sombra-contato));
+}
+.channel-icon svg { width: 100%; height: 100%; }
+
+/* Cores semânticas (guia, seção 10) — nunca mudam entre telas.
+   `fill` atende aos ícones lucide; `--nc-icon-fill`, aos ícones
+   próprios de NeoIcons.jsx. Os dois recebem o mesmo tom. */
+.channel-icon.blue    { color: var(--nc-accent-solid); fill: var(--nc-accent-glow); --nc-icon-fill: var(--nc-accent-glow); }
+.channel-icon.green   { color: var(--nc-success); fill: color-mix(in srgb, var(--nc-lime) 20%, transparent); --nc-icon-fill: color-mix(in srgb, var(--nc-lime) 20%, transparent); }
+.channel-icon.purple  { color: var(--nc-purple); fill: color-mix(in srgb, var(--nc-purple) 18%, transparent); --nc-icon-fill: color-mix(in srgb, var(--nc-purple) 18%, transparent); }
+.channel-icon.teal    { color: var(--nc-teal); fill: color-mix(in srgb, var(--nc-teal) 18%, transparent); --nc-icon-fill: color-mix(in srgb, var(--nc-teal) 18%, transparent); }
+.channel-icon.skyblue { color: var(--nc-skyblue); fill: var(--nc-accent-glow); --nc-icon-fill: var(--nc-accent-glow); }
+.channel-icon.orange  { color: var(--nc-warning); fill: color-mix(in srgb, var(--nc-orange) 18%, transparent); --nc-icon-fill: color-mix(in srgb, var(--nc-orange) 18%, transparent); }
+.channel-icon.gold    { color: var(--nc-warning); fill: color-mix(in srgb, var(--nc-gold) 22%, transparent); --nc-icon-fill: color-mix(in srgb, var(--nc-gold) 22%, transparent); }
+.channel-icon.lime    { color: var(--nc-success); fill: color-mix(in srgb, var(--nc-green) 18%, transparent); --nc-icon-fill: color-mix(in srgb, var(--nc-green) 18%, transparent); }
+.channel-icon.gray    { color: var(--nc-text-mute); fill: var(--nc-sombra-contato); --nc-icon-fill: var(--nc-sombra-contato); }
+.channel-icon.coral   { color: var(--nc-danger); fill: color-mix(in srgb, var(--nc-coral) 18%, transparent); --nc-icon-fill: color-mix(in srgb, var(--nc-coral) 18%, transparent); }
+
+/* Rótulo — sempre presente: nenhuma função é só ícone (seção 24) */
+.channel-label {
+  position: relative;
+  z-index: 1;
+  padding: 0 10px;
+  font-size: clamp(19px, 2vw, 31px);
+  font-weight: 400;
+  line-height: 1.15;
+  text-align: center;
+  color: var(--nc-text);
+  text-shadow: 0 1px 0 white;
+}
+
+@keyframes rise {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .channel { animation: none; transition: none; }
+}

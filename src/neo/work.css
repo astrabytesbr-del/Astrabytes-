@@ -1,0 +1,511 @@
+/* =========================================================
+   TELAS DE TRABALHO — COMPONENTES COMPARTILHADOS
+   =========================================================
+
+   Painéis, abas, campos, listas, métricas, quadros e modais.
+   Tudo o que uma tela interna precisa nasce daqui, com os mesmos
+   materiais da home: porcelana vitrificada, vidro fosco e plástico
+   polido.
+
+   REGRA: nenhuma tela declara medida, sombra ou raio próprios.
+   Se algo precisa mudar, muda aqui e vale para todas as telas.
+   ========================================================= */
+
+/* ---------------------------------------------------------
+   1. Título da tela — objetivo claro, em linguagem humana
+   --------------------------------------------------------- */
+.nc-title {
+  display: flex; align-items: center; gap: clamp(14px, 1.3vw, 22px);
+  padding: 0 4px clamp(10px, 1.4vh, 18px);
+  flex: 0 0 auto;
+}
+.nc-title-icon {
+  width: clamp(48px, 3.6vw, 62px); height: clamp(48px, 3.6vw, 62px); flex: 0 0 auto;
+  display: grid; place-items: center; border-radius: 18px;
+  background: linear-gradient(180deg, var(--nc-reflex-forte), var(--nc-surface-2));
+  border: 1px solid var(--nc-border);
+  box-shadow: var(--nc-inset), 0 6px 14px var(--nc-sombra-suave);
+}
+.nc-title-icon svg { width: 58%; height: 58%; }
+
+/* Cores semânticas dos ícones (guia, seção 10) — mesmas da home,
+   para que o usuário reconheça a área antes de ler o título. */
+.nc-icon.blue { color: var(--nc-blue); }
+.nc-icon.green { color: var(--nc-green); }
+.nc-icon.purple { color: var(--nc-purple); }
+.nc-icon.teal { color: var(--nc-teal); }
+.nc-icon.skyblue { color: var(--nc-skyblue); }
+.nc-icon.orange { color: var(--nc-orange); }
+.nc-icon.gold { color: var(--nc-gold); }
+.nc-icon.lime { color: var(--nc-lime); }
+.nc-icon.gray { color: var(--nc-gray); }
+.nc-icon.coral { color: var(--nc-coral); }
+.nc-title-text { min-width: 0; flex: 1 1 auto; }
+.nc-title-text h2 { margin: 0; font-size: var(--nc-page-title-size); font-weight: 700; letter-spacing: -.02em; color: var(--nc-text); }
+.nc-title-text p { margin: 4px 0 0; font-size: clamp(14px, 1.15vw, 19px); color: var(--nc-text-soft); }
+
+/* ---------------------------------------------------------
+   2. Painel — a superfície de porcelana das telas internas
+   --------------------------------------------------------- */
+.nc-panel {
+  flex: 1 1 auto; min-height: 0;
+  display: flex; flex-direction: column;
+  border-radius: var(--nc-radius-lg);
+  border: 1px solid var(--nc-border);
+  background: var(--nc-porcelain-soft);
+  box-shadow: var(--nc-lift-1);
+  overflow: hidden;
+}
+.nc-panel-toolbar {
+  flex: 0 0 auto;
+  display: flex; align-items: center; gap: clamp(10px, .9vw, 18px);
+  flex-wrap: wrap;
+  padding: clamp(14px, 1.6vh, 22px) clamp(16px, 1.5vw, 26px);
+  border-bottom: 1px solid var(--nc-line);
+}
+.nc-panel-body { flex: 1 1 auto; min-height: 0; overflow: auto; padding: clamp(14px, 1.8vh, 24px) clamp(16px, 1.5vw, 26px); }
+.nc-panel-body.flush { padding: 0; }
+.nc-spacer { flex: 1 1 auto; }
+
+/* Duas colunas: lista à esquerda, detalhe à direita */
+.nc-split { display: grid; grid-template-columns: minmax(0, 400px) minmax(0, 1fr); align-items: stretch; height: 100%; min-height: 0; }
+.nc-split.wide { grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr); }
+.nc-split > * { min-width: 0; min-height: 0; overflow: auto; }
+.nc-split > :first-child { border-right: 1px solid var(--nc-line); }
+/* A conversa rola por dentro: o compositor fica sempre visível */
+.nc-split > .nc-chat { overflow: hidden; }
+
+/* ---------------------------------------------------------
+   3. Abas — a complexidade fica atrás delas
+   --------------------------------------------------------- */
+.nc-tabs { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.nc-tab {
+  display: inline-flex; align-items: center; gap: 9px;
+  min-height: 46px; padding: 0 18px; border-radius: 999px;
+  border: 1px solid transparent; background: transparent; cursor: pointer;
+  font-size: clamp(14px, 1.1vw, 17px); font-weight: 500; color: var(--nc-text-soft);
+  transition: background var(--nc-t) ease, color var(--nc-t) ease, box-shadow var(--nc-t) ease;
+}
+.nc-tab svg { width: 19px; height: 19px; }
+.nc-tab:hover { background: var(--nc-reflex-forte); color: var(--nc-text); }
+.nc-tab[aria-selected='true'] {
+  color: var(--nc-accent-pressed); background: linear-gradient(180deg, var(--nc-surface-1), var(--nc-accent-soft));
+  border-color: var(--nc-accent-border);
+  box-shadow: inset 0 1px 0 var(--nc-surface-1), 0 4px 10px var(--nc-accent-shadow);
+}
+.nc-tab:focus-visible { outline: 3px solid var(--nc-accent-focus); outline-offset: 2px; }
+/* Quantos esperam naquela aba (fila de atendimento) */
+.nc-tab-contagem {
+  min-width: 22px; height: 22px; padding: 0 7px; display: inline-grid; place-items: center;
+  border-radius: 999px; background: var(--nc-coral); color: var(--nc-surface-1);
+  font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums;
+}
+
+/* ---------------------------------------------------------
+   4. Campos e botões
+   --------------------------------------------------------- */
+.nc-field {
+  display: inline-flex; align-items: center; gap: 11px;
+  min-height: 52px; padding: 0 18px; border-radius: 999px;
+  border: 1px solid var(--nc-border);
+  background: linear-gradient(180deg, var(--nc-reflex-forte), var(--nc-surface-2));
+  box-shadow: inset 0 1px 0 var(--nc-surface-1);
+  color: var(--nc-text-soft);
+  transition: border-color var(--nc-t) ease, box-shadow var(--nc-t) ease;
+}
+.nc-field svg { width: 20px; height: 20px; flex: 0 0 auto; }
+.nc-field input, .nc-field select, .nc-field textarea {
+  flex: 1 1 auto; min-width: 0; border: 0; background: transparent; outline: none;
+  font: inherit; font-size: clamp(14px, 1.1vw, 17px); color: var(--nc-text);
+}
+.nc-field:focus-within { border-color: var(--nc-accent-hover); box-shadow: inset 0 1px 0 var(--nc-surface-1), 0 0 0 4px var(--nc-accent-glow); }
+.nc-field.grow { display: flex; flex: 1 1 260px; }
+.nc-field.block { display: flex; width: 100%; }
+.nc-field.tall { min-height: 108px; align-items: flex-start; padding-block: 14px; border-radius: var(--nc-radius-md); }
+.nc-field.tall textarea { resize: none; height: 80px; }
+
+.nc-label { display: block; font-size: 14px; font-weight: 500; color: var(--nc-text-soft); margin: 0 0 7px 4px; }
+.nc-form-row { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); margin-bottom: 16px; }
+
+.nc-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+  min-height: 52px; padding: 0 24px; border-radius: 999px;
+  font-size: clamp(14px, 1.1vw, 17px); font-weight: 500; cursor: pointer;
+  border: 1px solid var(--nc-border);
+  background: linear-gradient(180deg, var(--nc-reflex-forte), var(--nc-surface-2));
+  color: var(--nc-text);
+  box-shadow: var(--nc-inset), 0 4px 10px var(--nc-sombra-suave);
+  transition: transform var(--nc-t) ease, box-shadow var(--nc-t) ease;
+}
+.nc-btn svg { width: 19px; height: 19px; }
+.nc-btn:hover { transform: translateY(-2px); }
+.nc-btn:active { transform: translateY(var(--nc-motion-press-y)) scale(var(--nc-motion-scale-press)); box-shadow: inset 0 2px 7px var(--nc-sombra-media); }
+.nc-btn:focus-visible { outline: 3px solid var(--nc-accent-focus); outline-offset: 3px; }
+.nc-btn:disabled { cursor: not-allowed; filter: saturate(.3); opacity: .6; transform: none; }
+.nc-btn.solid {
+  color: white; border-color: var(--nc-accent-solid);
+  background: linear-gradient(180deg, var(--nc-accent-hover), var(--nc-accent-solid));
+  box-shadow: inset 0 4px 8px var(--nc-reflex-medio), 0 7px 14px var(--nc-accent-selection);
+}
+.nc-btn.quiet { border-color: transparent; background: transparent; box-shadow: none; color: var(--nc-text-soft); }
+.nc-btn.quiet:hover { background: var(--nc-reflex-forte); color: var(--nc-text); }
+.nc-btn.sm { min-height: 42px; padding: 0 16px; font-size: 14px; }
+.nc-btn.icon { min-height: 46px; width: 46px; padding: 0; border-radius: 50%; }
+
+/* Chips de filtro — controles secundários, discretos */
+.nc-chips { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.nc-chip {
+  display: inline-flex; align-items: center; gap: 7px;
+  min-height: 40px; padding: 0 15px; border-radius: 999px;
+  border: 1px solid var(--nc-border); background: var(--nc-reflex-forte);
+  font-size: 14px; color: var(--nc-text-soft); cursor: pointer;
+  transition: background var(--nc-t) ease, color var(--nc-t) ease;
+}
+.nc-chip svg { width: 16px; height: 16px; }
+.nc-chip:hover { color: var(--nc-text); }
+.nc-chip[aria-pressed='true'] { color: var(--nc-accent-pressed); border-color: var(--nc-accent-border); background: linear-gradient(180deg, var(--nc-surface-1), var(--nc-accent-soft)); }
+.nc-chip:focus-visible { outline: 3px solid var(--nc-accent-focus); outline-offset: 2px; }
+
+/* Etiqueta estática — a única caixa alta permitida (guia, seção 12) */
+.nc-tag {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 4px 11px; border-radius: 999px;
+  font-size: 13px; font-weight: 500; white-space: nowrap;
+  background: var(--nc-surface-2); color: var(--nc-text-soft);
+  border: 1px solid var(--nc-line);
+}
+.nc-tag i { width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+.nc-tag.blue { color: var(--nc-accent-solid); background: var(--nc-accent-soft); border-color: var(--nc-accent-border); }
+.nc-tag.green { color: var(--nc-success-strong); background: var(--nc-success-soft); border-color: var(--nc-success-soft); }
+.nc-tag.purple { color: var(--nc-purple); background: var(--nc-surface-3); border-color: var(--nc-purple); }
+.nc-tag.teal { color: var(--nc-teal); background: var(--nc-surface-3); border-color: var(--nc-teal); }
+.nc-tag.orange { color: var(--nc-warning-strong); background: var(--nc-warning-soft); border-color: var(--nc-warning-soft); }
+.nc-tag.gold { color: var(--nc-warning-strong); background: var(--nc-warning-soft); border-color: var(--nc-warning-soft); }
+.nc-tag.coral { color: var(--nc-danger-strong); background: var(--nc-danger-soft); border-color: var(--nc-danger-soft); }
+.nc-tag.gray { color: var(--nc-text-soft); background: var(--nc-surface-3); border-color: var(--nc-divisor); }
+
+/* ---------------------------------------------------------
+   5. Métricas — no máximo quatro por tela
+   --------------------------------------------------------- */
+.nc-metrics { display: grid; gap: clamp(12px, 1.1vw, 20px); grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); margin-bottom: clamp(14px, 1.8vh, 22px); }
+.nc-metric {
+  border-radius: var(--nc-radius-md); padding: 18px 22px;
+  border: 1px solid var(--nc-border);
+  background: var(--nc-porcelain);
+  box-shadow: var(--nc-lift-1);
+}
+.nc-metric small { display: block; font-size: 14px; color: var(--nc-text-soft); }
+.nc-metric strong { display: block; margin-top: 6px; font-size: clamp(26px, 2.2vw, 36px); font-weight: 600; letter-spacing: -.02em; }
+.nc-metric span { display: block; margin-top: 4px; font-size: 13px; color: var(--nc-text-mute); }
+.nc-metric.blue strong { color: var(--nc-accent-solid); }
+.nc-metric.green strong { color: var(--nc-success-strong); }
+.nc-metric.gold strong { color: var(--nc-warning-strong); }
+.nc-metric.coral strong { color: var(--nc-danger-strong); }
+.nc-metric.purple strong { color: var(--nc-purple); }
+
+/* ---------------------------------------------------------
+   6. Listas — poucas colunas, ação direta
+   --------------------------------------------------------- */
+.nc-list { display: flex; flex-direction: column; gap: 10px; }
+.nc-row {
+  display: flex; align-items: center; gap: clamp(10px, .95vw, 18px);
+  width: 100%; text-align: left;
+  padding: clamp(12px, 1.3vh, 18px) clamp(14px, 1.2vw, 22px);
+  border-radius: var(--nc-radius-md);
+  border: 1px solid var(--nc-border);
+  background: var(--nc-porcelain);
+  box-shadow: var(--nc-inset), 0 4px 10px var(--nc-sombra-suave);
+  color: var(--nc-text); cursor: pointer;
+  transition: transform var(--nc-t) ease, box-shadow var(--nc-t) ease, border-color var(--nc-t) ease;
+}
+.nc-row:hover { transform: translateY(-2px); box-shadow: var(--nc-lift-2); }
+.nc-row:active { transform: translateY(1px) scale(.997); }
+.nc-row:focus-visible { outline: 3px solid var(--nc-accent-focus); outline-offset: 3px; }
+.nc-row[aria-selected='true'] { border-color: var(--nc-accent-hover); box-shadow: 0 0 0 3px var(--nc-accent-glow), var(--nc-lift-1); }
+.nc-row.static { cursor: default; }
+.nc-row.static:hover { transform: none; box-shadow: var(--nc-inset), 0 4px 10px var(--nc-sombra-suave); }
+.nc-row-lead { flex: 0 0 auto; display: grid; place-items: center; width: 46px; }
+.nc-row-time { flex: 0 0 auto; width: clamp(70px, 6vw, 96px); font-size: clamp(16px, 1.3vw, 21px); font-weight: 500; color: var(--nc-text); font-variant-numeric: tabular-nums; }
+.nc-row-main { flex: 1 1 auto; min-width: 0; }
+/* Uma linha por informação: listas do Neo Classic não quebram texto */
+.nc-row-main strong { display: block; font-size: clamp(15px, 1.25vw, 20px); font-weight: 550; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nc-row-main small { display: block; margin-top: 3px; font-size: clamp(13px, 1vw, 16px); color: var(--nc-text-soft); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nc-row-side { flex: 0 0 auto; display: flex; align-items: center; gap: 10px; }
+.nc-row-value { font-size: clamp(15px, 1.3vw, 21px); font-weight: 600; font-variant-numeric: tabular-nums; }
+.nc-row-value.receita { color: var(--nc-success-strong); }
+.nc-row-value.despesa { color: var(--nc-danger-strong); }
+
+/* Avatares em pilha */
+.nc-avatars { display: flex; align-items: center; }
+.nc-avatar {
+  width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center;
+  font-size: 14px; font-weight: 600; color: var(--nc-text-soft);
+  background: linear-gradient(180deg, var(--nc-surface-3), var(--nc-divisor));
+  border: 2px solid var(--nc-surface-1); box-shadow: 0 2px 5px var(--nc-sombra-contato);
+}
+.nc-avatars .nc-avatar + .nc-avatar { margin-left: -7px; }
+.nc-avatar.online { box-shadow: 0 0 0 2px var(--nc-success), 0 2px 5px var(--nc-sombra-contato); }
+.nc-avatar.sm { width: 32px; height: 32px; font-size: 12px; }
+
+/* Barra de progresso — indicador, nunca gráfico técnico */
+.nc-progress { height: 10px; border-radius: 999px; background: var(--nc-border-strong); overflow: hidden; box-shadow: inset 0 1px 2px var(--nc-sombra-contato); }
+.nc-progress i { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--nc-success), var(--nc-success-strong)); }
+.nc-progress.blue i { background: linear-gradient(90deg, var(--nc-accent-hover), var(--nc-accent-solid)); }
+.nc-progress.gold i { background: linear-gradient(90deg, var(--nc-warning), var(--nc-warning)); }
+
+/* ---------------------------------------------------------
+   7. Quadro de tarefas
+   --------------------------------------------------------- */
+.nc-board { display: flex; gap: clamp(12px, 1.1vw, 20px); height: 100%; min-height: 0; align-items: stretch; }
+.nc-col {
+  flex: 1 1 0; min-width: 210px; display: flex; flex-direction: column; min-height: 0;
+  border-radius: var(--nc-radius-md);
+  border: 1px solid var(--nc-border);
+  background: linear-gradient(180deg, var(--nc-surface-2), var(--nc-surface-2));
+  box-shadow: inset 0 1px 0 var(--nc-surface-1);
+}
+.nc-col-head { flex: 0 0 auto; display: flex; align-items: center; gap: 9px; padding: 14px 16px 10px; }
+.nc-col-head strong { font-size: clamp(14px, 1.15vw, 18px); font-weight: 550; }
+.nc-col-head .nc-count { font-size: 13px; color: var(--nc-text-soft); background: var(--nc-reflex-forte); border: 1px solid var(--nc-border); border-radius: 999px; padding: 2px 9px; }
+.nc-col-body { flex: 1 1 auto; min-height: 0; overflow: auto; padding: 0 12px 14px; display: flex; flex-direction: column; gap: 10px; }
+.nc-card {
+  text-align: left; width: 100%;
+  padding: 14px 16px; border-radius: var(--nc-radius-sm);
+  border: 1px solid var(--nc-border); background: var(--nc-porcelain);
+  box-shadow: var(--nc-inset), 0 4px 9px var(--nc-sombra-suave);
+  cursor: pointer; color: var(--nc-text);
+  transition: transform var(--nc-t) ease, box-shadow var(--nc-t) ease;
+}
+.nc-card:hover { transform: translateY(var(--nc-motion-lift-card)); box-shadow: var(--nc-lift-2); }
+.nc-card:active { transform: translateY(var(--nc-motion-press-y)) scale(var(--nc-motion-scale-press)); }
+.nc-card:focus-visible { outline: 3px solid var(--nc-accent-focus); outline-offset: 3px; }
+.nc-card[aria-selected='true'] { border-color: var(--nc-accent-hover); box-shadow: 0 0 0 3px var(--nc-accent-selection), var(--nc-lift-1); }
+.nc-card-title { display: block; font-size: clamp(14px, 1.1vw, 17px); font-weight: 550; line-height: 1.3; }
+.nc-card-meta { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+.nc-card-foot { display: flex; align-items: center; gap: 10px; margin-top: 12px; font-size: 13px; color: var(--nc-text-soft); }
+.nc-card-foot .nc-spacer { flex: 1 1 auto; }
+.nc-card-foot .atrasada { color: var(--nc-danger-strong); font-weight: 550; }
+
+/* ---------------------------------------------------------
+   8. Conversa — "conversa, não painel"
+   --------------------------------------------------------- */
+.nc-chat { display: flex; flex-direction: column; height: 100%; min-height: 0; }
+.nc-chat-head { flex: 0 0 auto; display: flex; align-items: center; gap: 14px; padding: 16px 22px; border-bottom: 1px solid var(--nc-line); }
+.nc-chat-head .nc-row-main strong { font-size: clamp(16px, 1.35vw, 22px); }
+.nc-chat-body { flex: 1 1 auto; min-height: 0; overflow: auto; padding: 20px 22px; display: flex; flex-direction: column; gap: 12px; }
+.nc-bubble { max-width: 74%; padding: 12px 17px; border-radius: 20px; font-size: clamp(14px, 1.1vw, 17px); line-height: 1.4; box-shadow: 0 3px 8px var(--nc-sombra-suave); }
+.nc-bubble small { display: block; margin-top: 5px; font-size: 12px; opacity: .7; }
+.nc-bubble.deles { align-self: flex-start; background: var(--nc-surface-1); border: 1px solid var(--nc-border); border-bottom-left-radius: 7px; }
+.nc-bubble.nossa { align-self: flex-end; background: var(--nc-info-soft); border: 1px solid var(--nc-info-soft); border-bottom-right-radius: 7px; color: var(--nc-text); }
+.nc-composer { flex: 0 0 auto; display: flex; align-items: center; gap: 12px; padding: 14px 22px 18px; border-top: 1px solid var(--nc-line); }
+.nc-send {
+  width: 56px; height: 56px; flex: 0 0 auto; border-radius: 50%; display: grid; place-items: center;
+  border: 2px solid var(--nc-success-strong); color: var(--nc-surface-1); cursor: pointer;
+  background: linear-gradient(180deg, var(--nc-success), var(--nc-success-strong));
+  box-shadow: inset 0 4px 8px var(--nc-reflex-suave), 0 6px 12px color-mix(in srgb, var(--nc-success) 30%, transparent);
+  transition: transform var(--nc-t) ease;
+}
+.nc-send svg { width: 24px; height: 24px; }
+.nc-send:hover { transform: translateY(-2px); }
+.nc-send:active { transform: translateY(1px) scale(.98); }
+.nc-send:focus-visible { outline: 3px solid var(--nc-success-strong); outline-offset: 3px; }
+
+/* ---------------------------------------------------------
+   9. Estados vazios, carregamento e erro
+   --------------------------------------------------------- */
+.nc-empty { display: grid; place-items: center; gap: 10px; padding: clamp(30px, 6vh, 70px) 20px; text-align: center; color: var(--nc-text-soft); }
+.nc-empty svg { width: 58px; height: 58px; color: var(--nc-text-mute); }
+.nc-empty strong { font-size: clamp(17px, 1.4vw, 22px); font-weight: 550; color: var(--nc-text); }
+.nc-empty p { margin: 0; font-size: clamp(14px, 1.1vw, 17px); max-width: 44ch; }
+
+/* ---------------------------------------------------------
+   10. Modais — uma pergunta, duas saídas
+   --------------------------------------------------------- */
+.nc-overlay {
+  position: fixed; inset: 0; z-index: 30;
+  display: grid; place-items: center; padding: 24px;
+  background: var(--nc-sombra-media);
+  backdrop-filter: blur(6px);
+  animation: nc-fade-in var(--nc-t) ease-out;
+}
+.nc-dialog {
+  width: min(560px, 100%); max-height: calc(86vh / var(--nc-escala)); overflow: auto;
+  border-radius: var(--nc-radius-lg); padding: clamp(22px, 2.4vw, 34px);
+  border: 1px solid var(--nc-border);
+  background: var(--nc-porcelain);
+  box-shadow: var(--nc-inset), 0 24px 60px var(--nc-sombra-media);
+  animation: nc-rise var(--nc-t-screen) ease-out;
+}
+.nc-dialog h3 { margin: 0 0 8px; font-size: clamp(21px, 1.9vw, 28px); font-weight: 650; }
+.nc-dialog p { margin: 0 0 20px; font-size: clamp(14px, 1.15vw, 18px); color: var(--nc-text-soft); line-height: 1.45; }
+.nc-dialog-actions { display: flex; justify-content: flex-end; gap: 12px; margin-top: 24px; flex-wrap: wrap; }
+
+@keyframes nc-fade-in { from { opacity: 0; } }
+@keyframes nc-rise { from { opacity: 0; transform: translateY(12px); } }
+
+/* ---------------------------------------------------------
+   11. Blocos auxiliares
+   --------------------------------------------------------- */
+.nc-section { margin-bottom: clamp(18px, 2.4vh, 30px); }
+.nc-section:last-child { margin-bottom: 0; }
+.nc-section > h3 { margin: 0 0 12px 4px; font-size: clamp(16px, 1.3vw, 21px); font-weight: 600; color: var(--nc-text); }
+.nc-note { margin: 0; font-size: clamp(13px, 1.05vw, 16px); color: var(--nc-text-soft); line-height: 1.5; }
+.nc-kv { display: flex; align-items: baseline; gap: 10px; padding: 9px 0; border-bottom: 1px solid var(--nc-line); font-size: clamp(14px, 1.1vw, 17px); }
+.nc-kv:last-child { border-bottom: 0; }
+.nc-kv span { color: var(--nc-text-soft); min-width: 128px; }
+.nc-kv strong { font-weight: 550; }
+
+/* Barra de série temporal simples — indicador, não gráfico técnico */
+.nc-bars { display: flex; align-items: flex-end; gap: 10px; height: 132px; padding-top: 8px; }
+.nc-bars div { flex: 1 1 0; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 8px; height: 100%; font-size: 12px; color: var(--nc-text-soft); }
+.nc-bars i { display: block; width: 100%; max-width: 44px; border-radius: 10px 10px 4px 4px; background: linear-gradient(180deg, var(--nc-accent-hover), var(--nc-accent-solid)); box-shadow: inset 0 2px 0 var(--nc-reflex-medio); }
+.nc-bars i.despesa { background: linear-gradient(180deg, var(--nc-danger), var(--nc-danger)); }
+
+@media (max-width: 1050px) {
+  .nc-split { grid-template-columns: 1fr; grid-template-rows: minmax(0, 260px) minmax(0, 1fr); }
+  .nc-split > :first-child { border-right: 0; border-bottom: 1px solid var(--nc-line); }
+  .nc-board { overflow-x: auto; }
+  .nc-col { min-width: 240px; flex: 0 0 auto; }
+  .nc-bubble { max-width: 88%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nc-row, .nc-card, .nc-btn, .nc-send, .nc-tab, .nc-chip { transition: none; }
+  .nc-overlay, .nc-dialog { animation: none; }
+}
+
+/* Foto de perfil dentro do avatar (WhatsApp): recorta no círculo. */
+.nc-avatar.com-foto { overflow: hidden; padding: 0; }
+.nc-avatar img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; display: block; }
+
+/* ---------------------------------------------------------
+   10b. Modal de formulário no computador — usa a largura
+   ---------------------------------------------------------
+   Regra (docs/regra-modais.md):
+   • Pergunta/confirmação (sem campo): continua estreita, 560 px.
+   • Formulário: até 1080 px de largura e grade de 4 trilhas, para
+     caber sem rolagem o que antes empilhava numa coluna só:
+       campo solto ............ meia linha (2 trilhas)
+       par de .nc-form-row .... um quarto cada (os dois na mesma
+                                faixa de um campo solto)
+       texto longo, seção,
+       lista de opções ........ linha inteira
+   • A ordem de leitura e de Tab é a do código: a grade só
+     distribui, nunca reordena (sem `dense`).
+   • Celular e tablet em pé (.compacta) não mudam: folha de baixo,
+     uma coluna. Caixa estreita (<760 px) cai para 2 trilhas. */
+.app-shell:not(.compacta) .nc-dialog:not(.amplo):has(.nc-campo, .nc-form-row, .nc-section, textarea, select, input:not([type='hidden'])) {
+  width: min(1080px, 100%);
+  max-height: calc(100vh / var(--nc-escala) - 24px);
+  container-type: inline-size;
+}
+.app-shell:not(.compacta) .nc-dialog:not(.amplo):has(.nc-campo, .nc-form-row, .nc-section, textarea, select, input:not([type='hidden'])) > p { max-width: 72ch; }
+
+.app-shell:not(.compacta) .nc-dialog-corpo {
+  --nc-trilhas: 4;
+  --nc-meia: span 2;
+  --nc-quarto: span 1;
+  display: grid;
+  grid-template-columns: repeat(var(--nc-trilhas), minmax(0, 1fr));
+  column-gap: 20px;
+  row-gap: 14px;
+  align-items: start;
+}
+@container (max-width: 760px) {
+  .app-shell:not(.compacta) .nc-dialog-corpo { --nc-trilhas: 2; --nc-meia: 1 / -1; --nc-quarto: span 1; }
+}
+.app-shell:not(.compacta) .nc-dialog-corpo > * { grid-column: var(--nc-meia); min-width: 0; margin-bottom: 0; }
+/* O par vira duas peças da grade (um quarto cada). */
+.app-shell:not(.compacta) .nc-dialog-corpo > .nc-form-row { display: contents; }
+.app-shell:not(.compacta) .nc-dialog-corpo > .nc-form-row > * { grid-column: var(--nc-quarto); min-width: 0; }
+/* Linha inteira: texto longo, seções, listas, tabelas, avisos. */
+.app-shell:not(.compacta) .nc-dialog-corpo > :is(.nc-section, .nc-opcoes, .nc-chips, .nc-list, .nc-tabela-caixa, .nc-label, .nc-aviso, .nc-note, p, ul, ol, table, hr, details),
+.app-shell:not(.compacta) .nc-dialog-corpo > :has(textarea, .nc-opcoes, .nc-list, table, .nc-anexo),
+.app-shell:not(.compacta) .nc-dialog-corpo > .nc-form-row > :has(textarea) { grid-column: 1 / -1; }
+/* Campo solto logo antes de um texto longo ocupa a linha toda
+   (senão sobra meia linha vazia ao lado do título). */
+.app-shell:not(.compacta) .nc-dialog-corpo > .nc-campo:has(+ :is(.nc-campo, div):has(textarea)) { grid-column: 1 / -1; }
+/* Botões soltos (ex.: "Mais campos") não esticam. */
+.app-shell:not(.compacta) .nc-dialog-corpo > .nc-btn { justify-self: start; }
+/* Seção dentro do modal: o mesmo arranjo, com o título por cima. */
+.app-shell:not(.compacta) .nc-dialog-corpo > .nc-section {
+  display: grid; grid-template-columns: subgrid; column-gap: 20px; row-gap: 14px; align-items: start;
+}
+.app-shell:not(.compacta) .nc-dialog-corpo > .nc-section > * { grid-column: var(--nc-meia); min-width: 0; margin-bottom: 0; }
+.app-shell:not(.compacta) .nc-dialog-corpo > .nc-section > h3 { grid-column: 1 / -1; margin-bottom: 0; }
+.app-shell:not(.compacta) .nc-dialog-corpo > .nc-section > .nc-form-row { display: contents; }
+.app-shell:not(.compacta) .nc-dialog-corpo > .nc-section > .nc-form-row > * { grid-column: var(--nc-quarto); min-width: 0; }
+.app-shell:not(.compacta) .nc-dialog-corpo > .nc-section > :is(.nc-opcoes, .nc-chips, .nc-list, .nc-label, p, ul, table),
+.app-shell:not(.compacta) .nc-dialog-corpo > .nc-section > :has(textarea, .nc-opcoes, .nc-list, table) { grid-column: 1 / -1; }
+.app-shell:not(.compacta) .nc-dialog-corpo > .nc-section > .nc-btn { justify-self: start; }
+/* Mais conteúdo por altura: espaços menores, texto longo começa
+   com 3 linhas (cresce se a pessoa puxar) e as ações ficam presas
+   ao pé — se ainda rolar, Salvar/Cancelar nunca somem. */
+.app-shell:not(.compacta) .nc-dialog:not(.amplo):has(.nc-dialog-corpo > *) { padding: clamp(20px, 1.7vw, 30px) clamp(22px, 2vw, 34px); }
+.app-shell:not(.compacta) .nc-dialog:not(.amplo):has(.nc-campo, .nc-form-row, .nc-section, textarea, select) > p { margin-bottom: 14px; }
+.app-shell:not(.compacta) .nc-dialog-corpo { row-gap: 10px; }
+.app-shell:not(.compacta) .nc-dialog-corpo textarea { min-height: 76px; }
+.app-shell:not(.compacta) .nc-dialog:not(.amplo):has(.nc-campo, .nc-form-row, .nc-section, textarea, select) .nc-dialog-actions {
+  position: sticky; bottom: calc(-1 * clamp(20px, 1.7vw, 30px)); z-index: 2;
+  margin: 14px calc(-1 * clamp(22px, 2vw, 34px)) calc(-1 * clamp(20px, 1.7vw, 30px));
+  padding: 12px clamp(22px, 2vw, 34px) clamp(14px, 1.4vw, 22px);
+  background: var(--nc-porcelain); border-top: 1px solid var(--nc-line);
+}
+/* Seletor segmentado precisa de meia linha no mínimo (num quarto
+   os botões empilham). */
+.app-shell:not(.compacta) .nc-dialog-corpo > .nc-form-row > :has(.nc-segmentado),
+.app-shell:not(.compacta) .nc-dialog-corpo > .nc-section > .nc-form-row > :has(.nc-segmentado) { grid-column: var(--nc-meia); }
+/* Formulário ganha quase a altura toda da janela. */
+.app-shell:not(.compacta) .nc-overlay:has(.nc-dialog-corpo .nc-campo, .nc-dialog-corpo .nc-form-row, .nc-dialog-corpo textarea) { padding: 12px 24px; }
+/* Texto longo ao lado, não embaixo: ocupa meia largura e duas
+   faixas de altura, e os campos curtos seguintes encaixam do outro
+   lado (a grade não reordena — só preenche o espaço que sobrou ao
+   lado do texto). */
+.app-shell:not(.compacta) .nc-dialog-corpo > .nc-campo:has(textarea) {
+  grid-column: var(--nc-meia); grid-row: span 2;
+  align-self: stretch; display: flex; flex-direction: column;
+}
+.app-shell:not(.compacta) .nc-dialog-corpo > .nc-campo:has(textarea) .nc-field { flex: 1 1 auto; display: flex; }
+.app-shell:not(.compacta) .nc-dialog-corpo > .nc-campo:has(textarea) textarea { flex: 1 1 auto; height: auto; min-height: 96px; }
+
+/* Números e tabelas dentro do modal ocupam a linha inteira (prévia de relatório). */
+.app-shell:not(.compacta) .nc-dialog-corpo > :is(.nc-metrics, .nc-tabela, .nc-grafico, .nc-graficos, .nc-barras, .nc-empty) { grid-column: 1 / -1; }
+
+/* ---------- Modal amplo (leitura de conteúdo grande) ----------
+   Prévia de relatório, tabela, documento: o conteúdo É o modal,
+   então ele ocupa quase a tela toda. O corpo rola por dentro;
+   título e botões ficam fixos. No celular: folha de altura cheia.
+   (Classe repetida de propósito: tem de vencer a regra 10b dos
+   modais de formulário, que usa :has().) */
+.app-shell .nc-dialog.amplo.amplo {
+  width: min(1720px, 100%);
+  height: calc(100vh / var(--nc-escala) - 48px);
+  max-height: calc(100vh / var(--nc-escala) - 48px);
+  display: flex; flex-direction: column; overflow: hidden;
+  container-type: normal;
+}
+.app-shell .nc-dialog.amplo.amplo > :is(h3, p, .nc-dialog-actions) { flex: 0 0 auto; }
+.app-shell .nc-dialog.amplo.amplo > p { margin-bottom: 14px; max-width: none; }
+.app-shell .nc-dialog.amplo.amplo > .nc-dialog-corpo {
+  flex: 1 1 auto; min-height: 0; overflow: auto;
+  display: flex; flex-direction: column; align-items: stretch; gap: 16px;
+}
+.app-shell .nc-dialog.amplo.amplo > .nc-dialog-corpo > * { margin-bottom: 0; flex: 0 0 auto; width: auto; max-width: none; }
+.app-shell .nc-dialog.amplo.amplo > .nc-dialog-corpo > .nc-chips { align-self: flex-start; }
+.app-shell .nc-dialog.amplo.amplo > .nc-dialog-actions { margin-top: 16px; }
+
+/* ---------- Casas dentro de um painel (ex.: Central de relatórios) ----------
+   A mesma grade de cards de canal da home/casa do domínio, só que
+   no espaço do painel: 5 × 2 = 10 casas no máximo (Fonte 02 —
+   no máximo 10 canais por página). O card é o MenuCard canônico;
+   aqui só se ajusta o tamanho ao espaço, como faz a grade-app. */
+.app-shell:not(.compacta) .nc-casas-painel { height: 100%; min-height: 0; padding: 6px 4px 14px; }
+.app-shell:not(.compacta) .nc-casas-painel .channel-grid {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+  gap: clamp(14px, 2vh, 24px) clamp(14px, 1.3vw, 24px);
+}
+.app-shell:not(.compacta) .nc-casas-painel .channel-icon { width: clamp(30px, min(4.4vw, 6vh), 82px); height: clamp(30px, min(4.4vw, 6vh), 82px); }
+.app-shell:not(.compacta) .nc-casas-painel .channel { min-height: 0; gap: 2px; padding: 4px 6px 8px; }
+.app-shell:not(.compacta) .nc-casas-painel .channel-label { font-size: clamp(14px, min(1.45vw, 2.3vh), 25px); text-align: center; }
+.nc-casas-painel.grade-app { padding: 4px 2px 18px; }

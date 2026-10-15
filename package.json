@@ -1,0 +1,42 @@
+{
+  "name": "rainbyte-neo",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "RainByte Command Center na estética Neo Classic.",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1 --port 5175",
+    "build": "vite build",
+    "preview": "vite preview --host 127.0.0.1 --port 4175",
+    "bridge:instalar": "npm --prefix email-bridge install",
+    "bridge": "npm --prefix email-bridge start",
+    "evolution": "docker compose -f evolution/docker-compose.yml up -d",
+    "evolution:parar": "docker compose -f evolution/docker-compose.yml down",
+    "evolution:logs": "docker compose -f evolution/docker-compose.yml logs -f --tail 80",
+    "dev:rede": "vite --host 0.0.0.0 --port 5175",
+    "preview:rede": "vite preview --host 0.0.0.0 --port 4175",
+    "mobile:build": "vite build --mode mobile && cap sync",
+    "mobile:android": "npm run mobile:build && cap open android",
+    "mobile:ios": "npm run mobile:build && cap open ios",
+    "mobile:rodar": "npm run mobile:build && cap run android"
+  },
+  "dependencies": {
+    "@capacitor/android": "^8.5.3",
+    "@capacitor/app": "^8.1.2",
+    "@capacitor/core": "^8.5.3",
+    "@capacitor/ios": "^8.5.3",
+    "@capacitor/keyboard": "^8.0.6",
+    "@capacitor/push-notifications": "^8.1.3",
+    "@capacitor/splash-screen": "^8.0.2",
+    "@capacitor/status-bar": "^8.0.4",
+    "@supabase/supabase-js": "^2.108.2",
+    "lucide-react": "^1.30.0",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^8.5.3",
+    "@vitejs/plugin-react": "^5.0.0",
+    "vite": "^7.0.0"
+  }
+}

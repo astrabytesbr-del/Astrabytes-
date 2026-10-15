@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Ícone pequeno da barra de notificações: silhueta branca (o Android
+     pinta com a cor de iconColor). Um balão de conversa com um "A". -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp"
+    android:viewportWidth="24" android:viewportHeight="24">
+    <path android:fillColor="#FFFFFFFF"
+        android:pathData="M4,3h16a2,2 0,0 1,2 2v11a2,2 0,0 1,-2 2H9l-5,4v-4H4a2,2 0,0 1,-2 -2V5a2,2 0,0 1,2 -2zM12,6.2l-3.6,8.6h1.9l0.7,-1.8h2l0.7,1.8h1.9L12,6.2zM12,9.6l0.6,1.7h-1.2z" />
+</vector>

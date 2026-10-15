@@ -1,0 +1,43 @@
+{
+  "appId": "br.com.rainbyte.astrabytes",
+  "appName": "AstraBytes",
+  "webDir": "dist",
+  "loggingBehavior": "debug",
+  "android": {
+    "allowMixedContent": true,
+    "backgroundColor": "#eef7ff"
+  },
+  "ios": {
+    "contentInset": "never",
+    "backgroundColor": "#eef7ff",
+    "scheme": "AstraBytes"
+  },
+  "server": {
+    "androidScheme": "https",
+    "cleartext": true
+  },
+  "plugins": {
+    "PushNotifications": {
+      "presentationOptions": [
+        "badge",
+        "sound",
+        "alert"
+      ]
+    },
+    "Keyboard": {
+      "resize": "native",
+      "resizeOnFullScreen": true
+    },
+    "SplashScreen": {
+      "launchShowDuration": 800,
+      "launchAutoHide": true,
+      "backgroundColor": "#eef7ff",
+      "showSpinner": false
+    },
+    "StatusBar": {
+      "style": "LIGHT",
+      "backgroundColor": "#eef7ff",
+      "overlaysWebView": false
+    }
+  }
+}

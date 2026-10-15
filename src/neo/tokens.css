@@ -1,0 +1,258 @@
+/* =========================================================
+   RAINBYTE COMMAND CENTER — TOKENS E MOLDURA DO APP
+   =========================================================
+
+   Este arquivo guarda o que NÃO muda com o tema: tipografia,
+   raios, movimento e a estrutura da moldura.
+
+   Tudo que é cor, material, sombra e reflexo mudou de casa: mora
+   em `temas.css`, resolvido por `data-nc-theme` (Fonte 36). Foi
+   assim que os três ambientes passaram a existir sem nenhuma
+   tela precisar saber disso — elas continuam consumindo
+   `var(--nc-porcelain)` e `var(--nc-text)` como sempre
+   consumiram.
+
+   - A moldura (cabeçalho, palco, setas, dock) vive em
+     components/chrome.css;
+   - o card de menu, em components/menu-card.css;
+   - as peças das telas internas, em components/work.css.
+
+   Valor visual nenhum é escrito solto numa tela. Ver CLAUDE.md.
+   ========================================================= */
+
+:root {
+  /* Escala da interface (regra: src/neo/escala.jsx e docs/regra-escala.md).
+     Escrita pelo provider de aparência; ninguém mais mexe. */
+  --nc-escala: 1;
+
+  font-family: Nunito Sans, Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-synthesis: none;
+
+  /* Raios (seção 7) — iguais nos três temas */
+  --nc-radius-lg: 28px;
+  --nc-radius-md: 22px;
+  --nc-radius-sm: 18px;
+  --nc-radius-capsule: 999px;
+
+  /* Movimento (Fonte 17, seções 21 a 23) --------------------
+
+     Oito durações e cinco curvas. Não existe uma nona duração
+     nem uma curva local de página: se um componente precisa de
+     um tempo que não está aqui, a pergunta é o que ele está
+     tentando fazer, não qual número inventar.
+
+     `--nc-t` e `--nc-t-screen` continuam existindo como apelidos
+     dos dois tempos mais usados, porque são eles que já estão
+     escritos em toda a biblioteca. */
+  --nc-motion-instant: 0ms;
+  --nc-motion-micro: 90ms;
+  --nc-motion-fast: 120ms;
+  --nc-motion-normal: 180ms;
+  --nc-motion-region: 220ms;
+  --nc-motion-page: 260ms;
+  --nc-motion-confirm: 360ms;
+  --nc-motion-celebrate: 700ms;
+
+  --nc-t: var(--nc-motion-normal);
+  --nc-t-screen: var(--nc-motion-page);
+
+  --nc-ease-standard: cubic-bezier(.2, .8, .2, 1);
+  --nc-ease-enter: cubic-bezier(.16, 1, .3, 1);
+  --nc-ease-exit: cubic-bezier(.4, 0, 1, 1);
+  --nc-ease-emphasized: cubic-bezier(.22, 1, .36, 1);
+  --nc-ease-linear: linear;
+
+  /* Distâncias e escalas (seção 23). Deslocamento acima de 16px
+     precisa de justificativa documentada — não existe nenhum. */
+  --nc-motion-distance-micro: 2px;
+  --nc-motion-distance-small: 4px;
+  --nc-motion-distance-region: 8px;
+  --nc-motion-distance-page: 12px;
+  --nc-motion-lift-card: -3px;
+  --nc-motion-press-y: 1px;
+  --nc-motion-scale-press: .99;
+  --nc-motion-scale-icon: 1.025;
+  --nc-motion-scale-enter: .985;
+
+  /* Geometria do shell (Fonte 18, seção 101) ------------------
+
+     O Modo Expandido troca ESTAS variáveis — e só elas. Ele não
+     encolhe o app com `transform: scale()`, não usa `zoom` e não
+     aplica seletor genérico em descendente. (A escala da interface
+     é outro eixo, da pessoa: `--nc-escala`, regra em escala.jsx —
+     ela, e só ela, usa `zoom`, na raiz.) */
+  --nc-header-height: 17.5%;
+  --nc-header-min: 120px;
+  --nc-header-padding: 2.6vh 4.4vw 1.7vh;
+  --nc-brand-size: clamp(34px, 3.9vw, 60px);
+  --nc-brand-sub: block;
+  --nc-perfil-papel: block;
+  --nc-circulo: 82px;
+  --nc-dock-min: 156px;
+  --nc-dock-orb: 82px;
+  --nc-dock-acao-min: 102px;
+  --nc-dock-sub: block;
+  --nc-page-gap: 28px;
+  --nc-page-title-size: clamp(26px, 2.5vw, 40px);
+  --nc-stage-padding: 1vh 9.2vw 2.2vh;
+  --nc-work-padding: .6vh 3.4vw 1.6vh;
+
+  /* Áreas seguras e alvo de toque (seção 10 do pedido de conversão
+     mobile). Um único lugar declara os quatro insets — quem
+     precisa deles usa a variável, nunca escreve `env()` solto
+     numa tela. Fora de um notch/home-indicator estes valores são
+     0px, então nada muda na web ou no desktop. */
+  --nc-safe-top: env(safe-area-inset-top, 0px);
+  --nc-safe-right: env(safe-area-inset-right, 0px);
+  --nc-safe-bottom: env(safe-area-inset-bottom, 0px);
+  --nc-safe-left: env(safe-area-inset-left, 0px);
+  --nc-touch-min: 44px;
+  --nc-mobile-gutter: 16px;
+}
+
+* { box-sizing: border-box; }
+/* A escala vale para tudo — shell, overlays e portais — por isso
+   mora na raiz. É `zoom` (reflow de verdade), nunca `transform`. */
+html { zoom: var(--nc-escala); }
+body { margin: 0; min-width: 320px; min-height: calc(100vh / var(--nc-escala)); min-height: calc(100dvh / var(--nc-escala)); overflow: hidden; background: var(--nc-bg-canvas); }
+button { font: inherit; color: inherit; }
+
+.app-shell {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: calc(100vw / var(--nc-escala));
+  height: calc(100vh / var(--nc-escala));
+  height: calc(100dvh / var(--nc-escala)); /* acompanha a barra do navegador/teclado aparecendo e sumindo */
+  min-height: min(680px, calc(100dvh / var(--nc-escala)));
+  overflow: hidden;
+  border-radius: clamp(18px, 2.2vw, 34px);
+  color: var(--nc-text);
+  background: var(--nc-shell-luz), var(--nc-bg-canvas);
+  box-shadow: var(--nc-shell-aro);
+  /* Recuo pelas quatro áreas seguras: notch, ilha dinâmica, barra de
+     gestos e recorte lateral em paisagem. Zero em aparelho sem
+     recorte — o `env()` já devolve isso sozinho. */
+  padding: var(--nc-safe-top) var(--nc-safe-right) var(--nc-safe-bottom) var(--nc-safe-left);
+}
+
+/* Textura horizontal extremamente discreta (guia, seção 6).
+   No Dark e no Black ela vira luz somada em vez de subtraída —
+   `multiply` sobre preto não produz nada. */
+.scanlines {
+  position: absolute; inset: 0; pointer-events: none; opacity: .26;
+  background: repeating-linear-gradient(to bottom, transparent 0, transparent 2px, var(--nc-scanlines) 3px, transparent 4px);
+  mix-blend-mode: var(--nc-scanlines-blend);
+}
+
+/* Transição de tela — 260ms, sem quicadas (guia, seção 22) */
+.nc-screen { animation: nc-screen-in var(--nc-t-screen) ease-out both; }
+@keyframes nc-screen-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* Aviso temporário — sempre em linguagem humana, nunca erro técnico */
+.toast {
+  position: fixed; z-index: 40; left: 50%; bottom: 22%; transform: translateX(-50%);
+  padding: 13px 24px; border: 1px solid var(--nc-border-strong); border-radius: 999px;
+  background: var(--nc-overlay-surface); box-shadow: var(--shadow); color: var(--nc-text);
+  animation: toast .2s ease-out; max-width: min(560px, calc(88vw / var(--nc-escala))); text-align: center;
+}
+@keyframes toast { from { opacity: 0; transform: translate(-50%, 8px); } }
+/* Aviso com uma ação curta ("Desfazer") — a ação é texto em cápsula, nunca botão dominante. */
+.toast.com-acao { width: min(520px, calc(92vw / var(--nc-escala))); display: flex; align-items: center; gap: 14px; padding: 8px 8px 8px 22px; text-align: left; }
+.toast-acao {
+  flex: 0 0 auto; min-height: 40px; padding: 0 16px; border-radius: 999px;
+  border: 1px solid var(--nc-accent-border); background: var(--nc-accent-soft);
+  color: var(--nc-accent-pressed); font: inherit; font-weight: 650; cursor: pointer;
+}
+.toast-acao:focus-visible { outline: 3px solid var(--nc-accent-focus); outline-offset: 2px; }
+
+@media (max-width: 1050px) {
+  body { overflow: auto; }
+  .app-shell { min-height: 900px; height: auto; border-radius: 0; }
+}
+
+/* ---------------------------------------------------------
+   Modo Expandido (Fonte 18, seções 93 a 104)
+   ---------------------------------------------------------
+
+   Dois estados canônicos e só dois: `comfortable` e `expanded`.
+   Nenhum módulo inventa `dense`, `mini` ou `focus`.
+
+   O que muda é a MOLDURA — cabeçalho, dock, margens e título.
+   O conteúdo operacional, o corpo do texto, os campos, os erros
+   e o alvo de 44 px continuam exatamente do mesmo tamanho.
+
+   A altura muda em 220–260 ms, com a nova reserva geométrica
+   antes da transição, para não haver salto de layout. */
+.app-shell[data-layout-mode='expanded'] {
+  --nc-header-height: auto;
+  --nc-header-min: 72px;
+  --nc-header-padding: 10px 2.6vw;
+  --nc-brand-size: clamp(24px, 2vw, 32px);
+  --nc-brand-sub: none;
+  --nc-perfil-papel: none;
+  --nc-circulo: 56px;
+  --nc-dock-min: 76px;
+  --nc-dock-orb: 56px;
+  --nc-dock-acao-min: 56px;
+  --nc-dock-sub: none;
+  --nc-page-gap: 14px;
+  --nc-page-title-size: clamp(22px, 1.6vw, 28px);
+  /* Setas de página encostam na borda e o palco reserva a faixa
+     delas: seta nunca fica por cima de card. */
+  --nc-seta-largura: clamp(34px, 2.6vw, 50px);
+  --nc-seta-margem: .4vw;
+  --nc-stage-padding: .6vh calc(var(--nc-seta-margem) + var(--nc-seta-largura) + 14px) 1.2vh;
+  --nc-work-padding: .4vh 2.2vw 1vh;
+}
+
+/* Perfil de movimento (Fonte 17, seção 25). A preferência do
+   sistema manda; a do produto só pode reduzir, nunca forçar mais
+   movimento do que a pessoa pediu. */
+[data-nc-motion='reduzido'],
+[data-nc-motion='sem-deslocamento'] {
+  --nc-motion-micro: 0ms;
+  --nc-motion-fast: 80ms;
+  --nc-motion-normal: 100ms;
+  --nc-motion-region: 100ms;
+  --nc-motion-page: 120ms;
+  --nc-motion-confirm: 120ms;
+  --nc-motion-celebrate: 120ms;
+  --nc-motion-lift-card: 0px;
+  --nc-motion-press-y: 0px;
+  --nc-motion-scale-press: 1;
+  --nc-motion-scale-icon: 1;
+  --nc-motion-scale-enter: 1;
+}
+[data-nc-motion='sem-deslocamento'] {
+  --nc-motion-distance-micro: 0px;
+  --nc-motion-distance-small: 0px;
+  --nc-motion-distance-region: 0px;
+  --nc-motion-distance-page: 0px;
+}
+[data-nc-motion='sem-deslocamento'] .nc-motion-spatial { transform: none !important; }
+
+@media (prefers-reduced-motion: reduce) {
+  /* Reduzir NÃO é apagar: o progresso continua visível, os
+     estados continuam mudando e o foco continua sendo anunciado.
+     `animation: none !important` global é proibido. */
+  :root {
+    --nc-motion-micro: 0ms;
+    --nc-motion-fast: 80ms;
+    --nc-motion-normal: 100ms;
+    --nc-motion-region: 100ms;
+    --nc-motion-page: 120ms;
+    --nc-motion-confirm: 120ms;
+    --nc-motion-celebrate: 120ms;
+    --nc-motion-lift-card: 0px;
+    --nc-motion-press-y: 0px;
+    --nc-motion-scale-press: 1;
+    --nc-motion-scale-icon: 1;
+    --nc-motion-scale-enter: 1;
+  }
+  .nc-motion-spatial { transform: none !important; }
+  .nc-screen, .toast { animation: none; }
+}

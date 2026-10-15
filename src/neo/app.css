@@ -1,0 +1,317 @@
+/* =========================================================
+   PEÇAS DO APLICATIVO — RAINBYTE NEO
+   =========================================================
+   Complementos que as telas de produto precisam e que não são
+   vitrine. Só tokens — nenhum valor de cor solto.
+   ========================================================= */
+
+/* Respiro das colunas do NcSplit e do quadro. */
+.nc-pane { padding: clamp(14px, 1.8vh, 22px) clamp(16px, 1.5vw, 24px); min-width: 0; }
+
+/* Coluna do quadro que vai receber o card arrastado. */
+.nc-col.alvo {
+  border-radius: var(--nc-radius-md);
+  box-shadow: inset 0 0 0 2px var(--nc-accent-selection);
+}
+.nc-card[draggable="true"] { cursor: grab; }
+.nc-card.arrastando { opacity: .55; }
+
+/* Texto corrido de um artigo da base de conhecimento. */
+.nc-leitura {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--nc-text);
+  white-space: pre-wrap;
+}
+
+/* Lista de pauta — itens curtos, um por linha. */
+.nc-pauta { margin: 0; padding-left: 20px; display: grid; gap: 6px; font-size: 15px; color: var(--nc-text); }
+
+/* Grade de opções marcáveis dentro de um modal. */
+.nc-opcoes { display: grid; gap: 8px; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
+
+/* Gráficos lado a lado no painel de relatórios. */
+.nc-graficos { display: grid; gap: clamp(14px, 1.8vh, 22px); grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); }
+
+/* Tela de entrada (só existe quando o Supabase está configurado). */
+.nc-entrada {
+  flex: 1; display: grid; place-items: center;
+  padding: clamp(16px, 3vh, 40px);
+}
+.nc-entrada .nc-panel { width: min(460px, 100%); }
+.nc-entrada .nc-panel-body { display: grid; gap: 14px; }
+.nc-entrada-erro { margin: 0; font-size: 13px; color: var(--nc-danger-strong); }
+
+/* A rosca respeita o tamanho pedido em vez de esticar na coluna. */
+.nc-grafico.rosca { width: var(--nc-rosca, 190px); max-width: 100%; margin: 0 auto; }
+
+/* --- Linha do tempo (NcCronograma) --- */
+.nc-gantt { display: grid; gap: 8px; }
+.nc-gantt-linha {
+  display: grid; grid-template-columns: minmax(180px, 26%) 1fr; gap: 14px; align-items: center;
+}
+.nc-gantt-rotulo { min-width: 0; display: grid; gap: 2px; }
+.nc-gantt-rotulo strong { font-size: 15px; font-weight: 600; color: var(--nc-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.nc-gantt-rotulo small { font-size: 13px; color: var(--nc-text-soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.nc-gantt-trilha {
+  position: relative; height: 34px; border-radius: var(--nc-radius-capsule);
+  background: var(--nc-surface-2); box-shadow: var(--nc-inset);
+}
+.nc-gantt-eixo .nc-gantt-trilha { background: none; box-shadow: none; height: 22px; }
+.nc-gantt-eixo .nc-gantt-rotulo { font-size: 13px; color: var(--nc-text-mute); }
+.nc-gantt-eixo em {
+  position: absolute; top: 0; transform: translateX(-50%);
+  font-style: normal; font-size: 12px; color: var(--nc-text-mute); white-space: nowrap;
+}
+.nc-gantt-hoje {
+  position: absolute; top: -4px; bottom: -4px; width: 2px; border-radius: var(--nc-radius-capsule);
+  background: var(--nc-coral); opacity: .7;
+}
+.nc-gantt-barra {
+  position: absolute; top: 4px; bottom: 4px; overflow: hidden;
+  display: flex; align-items: center; padding: 0 12px;
+  border-radius: var(--nc-radius-capsule);
+  background: var(--nc-surface-1); border: 1px solid var(--nc-border);
+  box-shadow: var(--nc-lift-1);
+  font-weight: 600; font-size: 12px; color: var(--nc-text);
+}
+.nc-gantt-barra > i { position: absolute; inset: 0 auto 0 0; opacity: .28; border-radius: inherit; }
+.nc-gantt-barra > span { position: relative; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.nc-gantt-barra.blue > i { background: var(--nc-blue); }
+.nc-gantt-barra.green > i { background: var(--nc-green); }
+.nc-gantt-barra.coral > i { background: var(--nc-coral); }
+.nc-gantt-barra.orange > i { background: var(--nc-orange); }
+.nc-gantt-barra.gray > i { background: var(--nc-gray); }
+.nc-gantt-barra.purple > i { background: var(--nc-purple); }
+.nc-gantt-barra.blue { border-color: var(--nc-blue); }
+.nc-gantt-barra.green { border-color: var(--nc-green); }
+.nc-gantt-barra.coral { border-color: var(--nc-coral); }
+.nc-gantt-barra.orange { border-color: var(--nc-orange); }
+.nc-gantt-barra.purple { border-color: var(--nc-purple); }
+@media (max-width: 760px) { .nc-gantt-linha { grid-template-columns: 1fr; gap: 6px; } }
+
+/* --- Matriz de permissões (papel × permissão) --- */
+.nc-matriz { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 14px; }
+.nc-matriz th, .nc-matriz td { padding: 10px 12px; border-bottom: 1px solid var(--nc-line); text-align: center; }
+.nc-matriz th:first-child, .nc-matriz td:first-child { text-align: left; }
+.nc-matriz thead th { font-size: 13px; font-weight: 600; color: var(--nc-text-soft); }
+.nc-matriz tbody th { font-weight: 550; color: var(--nc-text); }
+.nc-matriz-rolagem { overflow-x: auto; }
+
+/* Faixa de métricas acima de um NcSplit, separada da lista. */
+.nc-pane-topo { padding-bottom: 0; border-bottom: 1px solid var(--nc-line); }
+.nc-pane-topo .nc-metrics { margin-bottom: clamp(14px, 1.8vh, 22px); }
+
+/* Ações do registro aberto, no topo da ficha. */
+.nc-ficha-acoes { margin-bottom: clamp(10px, 1.4vh, 16px); }
+.nc-ficha-acoes:empty { display: none; }
+
+/* Ligação para outra entidade (o EntityLink do RainByte):
+   texto do destaque, sublinha no hover, foco visível. */
+.nc-link {
+  appearance: none; border: 0; background: none; padding: 0; margin: 0;
+  font: inherit; font-weight: 600; color: var(--nc-accent-solid, var(--nc-blue));
+  cursor: pointer; text-align: left;
+  border-radius: var(--nc-radius-sm);
+}
+.nc-link:hover { text-decoration: underline; text-underline-offset: 3px; }
+.nc-link:focus-visible { outline: 3px solid #1f9fe8; outline-offset: 3px; }
+
+/* ---------------------------------------------------------
+   Integrações — QR do WhatsApp, envio e mídia na conversa
+   --------------------------------------------------------- */
+.nc-qr {
+  display: block; width: min(300px, calc(70vw / var(--nc-escala))); aspect-ratio: 1; margin: 6px auto 14px;
+  padding: 12px; border-radius: var(--nc-radius-md); background: #fff;
+  border: 1px solid var(--nc-border); box-shadow: var(--nc-inset);
+  image-rendering: pixelated;
+}
+.nc-bubble .nc-btn { margin-top: 8px; }
+.nc-bubble.falhou { border-color: var(--nc-danger-strong); }
+.nc-composer .nc-anexar {
+  flex: 0 0 auto; width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; cursor: pointer;
+  border: 1px solid var(--nc-border); background: var(--nc-porcelain); color: var(--nc-text-soft); box-shadow: var(--nc-inset);
+}
+.nc-composer .nc-anexar svg { width: 20px; height: 20px; }
+.nc-composer .nc-anexar:focus-visible { outline: 3px solid var(--nc-accent-focus); outline-offset: 3px; }
+.nc-composer input[type='file'] { display: none; }
+
+/* ---------------------------------------------------------
+   Conversas — WhatsApp e e-mail no mesmo transcript (Fonte 16)
+   --------------------------------------------------------- */
+.nc-dia {
+  align-self: center; margin: 6px 0; padding: 4px 14px;
+  border-radius: var(--nc-radius-capsule); border: 1px solid var(--nc-line);
+  background: var(--nc-porcelain); color: var(--nc-text-mute);
+  font-size: 12px; font-weight: 650; font-variant-numeric: tabular-nums;
+}
+.nc-bubble { white-space: pre-wrap; overflow-wrap: anywhere; }
+.nc-bubble small { white-space: normal; }
+.nc-bubble-anexos { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; white-space: normal; }
+.nc-bubble-anexos .nc-btn { margin-top: 0; }
+.nc-citacao { margin-top: 8px; font-size: 13px; white-space: normal; color: var(--nc-text-mute); }
+.nc-citacao summary { cursor: pointer; font-weight: 650; }
+.nc-citacao summary:focus-visible { outline: 3px solid var(--nc-accent-focus); outline-offset: 2px; border-radius: 6px; }
+.nc-citacao pre {
+  margin: 8px 0 0; max-height: 260px; overflow: auto; padding: 10px 12px;
+  border-radius: var(--nc-radius-sm); border: 1px solid var(--nc-line); background: var(--nc-porcelain);
+  font: inherit; font-size: 13px; white-space: pre-wrap;
+}
+.nc-chat-head .nc-chat-acoes { display: flex; align-items: center; gap: 8px; margin-left: auto; flex: 0 0 auto; }
+.nc-chat-head .nc-row-main { min-width: 0; }
+.nc-chat-head .nc-row-main small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: block; }
+.nc-compositor-texto { display: block; width: 100%; }
+.nc-compositor-texto textarea {
+  display: block; width: 100%; min-height: 56px; max-height: 168px; resize: none; overflow-y: auto;
+  padding: 15px 18px; border-radius: var(--nc-radius-md);
+  border: 1px solid var(--nc-border); background: var(--nc-porcelain); box-shadow: var(--nc-inset);
+  font: inherit; font-size: 16px; line-height: 1.4; color: var(--nc-text);
+}
+.nc-compositor-texto textarea:focus-visible { outline: 3px solid var(--nc-accent-focus); outline-offset: 2px; }
+.nc-composer.interna .nc-compositor-texto textarea { border-color: var(--nc-warning-strong); }
+.nc-atalhos { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: thin; }
+.nc-atalhos .nc-chip { flex: 0 0 auto; max-width: 280px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nc-conversa-trecho { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nc-conversa-hora { font-size: 12px; color: var(--nc-text-mute); font-variant-numeric: tabular-nums; }
+.nc-row-side.coluna { flex-direction: column; align-items: flex-end; gap: 6px; }
+.nc-row-side.coluna > span:last-child { display: inline-flex; gap: 4px; flex-wrap: nowrap; }
+/* Uma linha só de ações: o transcript é quem precisa da altura. */
+.nc-composer.coluna { padding-top: 12px; padding-bottom: 14px; gap: 8px; }
+.nc-composer-acoes { flex-wrap: nowrap; align-items: center; }
+.nc-composer-acoes > div:has(> .nc-field) { flex: 0 1 240px; min-width: 150px; }
+.nc-composer-acoes .nc-segmentado { flex: 0 0 auto; }
+.nc-composer-acoes .nc-btn { flex: 0 0 auto; }
+@media (max-width: 1100px) { .nc-composer-acoes { flex-wrap: wrap; } }
+/* Compositor em LINHA: [+ opções] [campo] [enviar]. No celular (chat)
+   e na resposta de e-mail: o transcript/leitura fica com a altura. */
+.nc-composer-bloqueio {
+  display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 4px 2px;
+}
+.nc-composer-bloqueio > svg { width: 20px; height: 20px; flex: 0 0 auto; color: var(--nc-text-mute); }
+.nc-composer-bloqueio > span { flex: 1 1 220px; min-width: 0; display: grid; gap: 2px; }
+.nc-composer-bloqueio strong { font-size: 15px; color: var(--nc-text); }
+.nc-composer-bloqueio small { font-size: 13px; color: var(--nc-text-soft); }
+.nc-composer-bloqueio > .nc-btn { flex: 0 0 auto; }
+.nc-composer-citacao {
+  display: flex; align-items: center; gap: 10px; padding: 8px 10px 8px 12px;
+  border-left: 3px solid var(--nc-accent-solid); border-radius: var(--nc-radius-sm);
+  background: var(--nc-reflex-forte);
+}
+.nc-composer-citacao > svg { width: 16px; height: 16px; flex: 0 0 auto; color: var(--nc-accent-solid); }
+.nc-composer-citacao > span { display: grid; min-width: 0; flex: 1 1 auto; }
+.nc-composer-citacao strong { font-size: 13px; color: var(--nc-accent-solid); }
+.nc-composer-citacao small { font-size: 13px; color: var(--nc-text-soft); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nc-composer-linha { display: flex; align-items: flex-end; gap: 8px; min-width: 0; }
+.nc-composer-linha > .nc-compositor-texto { flex: 1 1 auto; min-width: 0; }
+.nc-composer-linha .nc-compositor-texto textarea { min-height: 48px; padding: 12px 16px; border-radius: 24px; }
+.nc-composer-linha > .nc-more > .nc-btn,
+.nc-composer-linha > .nc-btn { flex: 0 0 48px; width: 48px; min-height: 48px; padding: 0; justify-content: center; border-radius: 50%; }
+.nc-composer-linha > .nc-btn.solid { flex-basis: auto; width: auto; min-width: 48px; padding-inline: 14px; border-radius: 24px; }
+.nc-composer-linha > .nc-btn.solid:not(:has(.nc-rotulo-longo)) { padding-inline: 0; width: 48px; border-radius: 50%; }
+.nc-composer.coluna:has(> .nc-composer-linha) { padding-top: 10px; padding-bottom: 10px; }
+.nc-composer-linha > .nc-more > .nc-btn { border: 1px solid var(--nc-border); background: var(--nc-porcelain); box-shadow: var(--nc-inset); }
+.nc-composer-linha > .nc-segmentado { flex: 0 0 auto; align-self: center; }
+.nc-composer-linha > .nc-segmentado .nc-segmento { padding-inline: 12px; }
+/* Linha de dados do registro aberto (quem cuida, cliente, chamado…):
+   rótulo pequeno + valor, quebrando linha quando falta largura. */
+.nc-meta-linha { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; padding-bottom: 12px; margin-bottom: 4px; border-bottom: 1px solid var(--nc-line); }
+.nc-meta-linha:empty { display: none; }
+.nc-meta-item { display: inline-flex; align-items: center; gap: 8px; min-width: 0; font-size: 14px; }
+.nc-meta-item > small { color: var(--nc-text-mute); font-size: 12px; font-weight: 600; white-space: nowrap; }
+.nc-meta-item > div { min-width: 0; }
+.nc-meta-item .nc-field select { min-height: 36px; padding-block: 4px; }
+
+/* ---------------------------------------------------------
+   Sala de vídeo (Jitsi) e chamada recebida
+   --------------------------------------------------------- */
+.nc-sala {
+  width: min(1500px, calc(96vw / var(--nc-escala))); height: min(880px, calc(92vh / var(--nc-escala))); display: flex; flex-direction: column;
+  border-radius: var(--nc-radius-lg, 28px); overflow: hidden;
+  border: 1px solid var(--nc-border); background: var(--nc-surface-1); box-shadow: var(--nc-lift-3);
+}
+.nc-sala-topo { flex: 0 0 auto; display: flex; align-items: center; gap: 12px; padding: 14px 20px; border-bottom: 1px solid var(--nc-line); }
+.nc-sala-topo .nc-row-main { flex: 1 1 auto; min-width: 0; }
+.nc-sala-topo .nc-row-main small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: block; }
+.nc-sala-icone, .nc-ligacao-icone {
+  flex: 0 0 auto; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center;
+  background: var(--nc-info-soft); color: var(--nc-blue);
+}
+.nc-sala-icone svg, .nc-ligacao-icone svg { width: 22px; height: 22px; }
+.nc-sala-corpo { flex: 1 1 auto; min-height: 0; display: flex; }
+.nc-sala-palco { flex: 1 1 auto; min-width: 0; position: relative; background: var(--nc-text); }
+.nc-sala-palco iframe { display: block; border: 0; }
+.nc-sala-erro {
+  position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 14px;
+  padding: 24px; text-align: center; color: var(--nc-surface-1);
+}
+.nc-sala-lado { flex: 0 0 300px; overflow-y: auto; padding: 16px 18px; border-left: 1px solid var(--nc-line); display: flex; flex-direction: column; gap: 8px; }
+.nc-sala-lado h4 { margin: 8px 0 2px; font-size: 13px; font-weight: 700; color: var(--nc-text-mute); }
+.nc-sala-lado p { margin: 0; color: var(--nc-text-mute); font-size: 14px; }
+.nc-sala-pessoa { display: flex; align-items: center; gap: 10px; font-size: 14px; }
+@media (max-width: 1000px) { .nc-sala-lado { display: none; } }
+
+.nc-ligacao {
+  position: fixed; z-index: 60; right: 24px; bottom: 150px; width: min(520px, calc(100vw / var(--nc-escala) - 32px));
+  display: flex; align-items: center; gap: 12px; padding: 14px 16px;
+  border-radius: var(--nc-radius-md); border: 1px solid var(--nc-border);
+  background: var(--nc-overlay-surface); box-shadow: var(--nc-lift-3);
+  animation: nc-ligacao-chega .25s ease-out;
+}
+.nc-ligacao .nc-row-main { flex: 1 1 auto; min-width: 0; }
+.nc-ligacao-icone { animation: nc-ligacao-pulso 1.5s ease-in-out infinite; }
+@keyframes nc-ligacao-chega { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@keyframes nc-ligacao-pulso { 0%, 100% { box-shadow: 0 0 0 0 var(--nc-info-soft); } 50% { box-shadow: 0 0 0 10px transparent; } }
+@media (prefers-reduced-motion: reduce) { .nc-ligacao, .nc-ligacao-icone { animation: none; } }
+
+/* ---------------------------------------------------------
+   Conta do assinante (OrcaOne) dentro da conversa
+   --------------------------------------------------------- */
+.nc-chat { position: relative; }
+.nc-faixa-conta {
+  flex: 0 0 auto; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; width: 100%;
+  padding: 8px 22px; border: 0; border-bottom: 1px solid var(--nc-line);
+  background: var(--nc-info-soft); text-align: left; font: inherit; cursor: pointer; color: var(--nc-text);
+}
+.nc-faixa-conta:focus-visible { outline: 3px solid var(--nc-accent-focus); outline-offset: -3px; }
+.nc-faixa-conta-uso { font-size: 13px; color: var(--nc-text-soft); }
+.nc-faixa-conta-abrir { margin-left: auto; font-size: 13px; font-weight: 650; color: var(--nc-blue); }
+.nc-gaveta {
+  position: absolute; z-index: 4; top: 0; right: 0; bottom: 0; width: min(420px, 100%);
+  overflow-y: auto; padding: 16px 18px 22px;
+  background: var(--nc-porcelain); border-left: 1px solid var(--nc-border);
+  box-shadow: -14px 0 30px var(--nc-sombra-suave);
+  animation: nc-gaveta-entra .22s ease-out;
+}
+@keyframes nc-gaveta-entra { from { transform: translateX(24px); opacity: 0; } to { transform: none; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .nc-gaveta { animation: none; } }
+.nc-link-texto { display: inline-flex; align-items: center; gap: 6px; }
+.nc-link-texto svg { width: 15px; height: 15px; }
+.nc-conta-oo { margin-bottom: clamp(18px, 2.4vh, 30px); padding: 14px 16px; border-radius: var(--nc-radius-md); border: 1px solid var(--nc-border); background: var(--nc-info-soft); }
+.nc-conta-oo-titulo { margin: 0 0 10px; font-size: 15px; font-weight: 700; color: var(--nc-blue); }
+.nc-dialog .nc-conta-oo-titulo, .nc-conta-oo .nc-conta-oo-titulo { font-size: 15px; font-weight: 700; margin: 0 0 10px; }
+
+/* ---------- Chat do time ----------
+   Canal sem rosto: o ícone do tipo no mesmo disco do avatar,
+   para lista e cabeçalho alinharem com as diretas. */
+.nc-chat-marca {
+  width: 40px; height: 40px; flex: 0 0 auto; border-radius: 50%;
+  display: grid; place-items: center;
+  background: linear-gradient(180deg, var(--nc-reflex-forte), var(--nc-surface-2));
+  border: 1px solid var(--nc-border);
+  box-shadow: var(--nc-inset);
+}
+.nc-chat-marca.sm { width: 32px; height: 32px; }
+.nc-chat-marca svg { width: 52%; height: 52%; }
+.nc-mencao {
+  background: var(--nc-info-soft); color: var(--nc-blue);
+  font-weight: 700; border-radius: 6px; padding: 0 3px;
+}
+.nc-bubble.nossa .nc-mencao { background: var(--nc-surface-1); }
+.nc-row-side .nc-tag svg { width: 13px; height: 13px; vertical-align: -2px; }
+
+/* ---------- Escala da interface (NcEscala) ---------- */
+.nc-escala { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.nc-escala-valor { display: grid; min-width: 150px; text-align: center; }
+.nc-escala-valor strong { font-size: 26px; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--nc-text); }
+.nc-escala-valor small { font-size: 13px; color: var(--nc-text-soft); }

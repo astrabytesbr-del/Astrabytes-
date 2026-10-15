@@ -1,0 +1,26 @@
+{
+  "name": "AstraBytes",
+  "short_name": "AstraBytes",
+  "description": "AstraBytes — operação, clientes, atendimento e financeiro da RainByte.",
+  "lang": "pt-BR",
+  "id": "./",
+  "start_url": "./#/inicio",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["window-controls-overlay", "standalone"],
+  "orientation": "any",
+  "background_color": "#eef7ff",
+  "theme_color": "#eaf6ff",
+  "categories": ["business", "productivity"],
+  "icons": [
+    { "src": "icones/icone-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icones/icone-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icones/icone-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Conversas", "short_name": "Conversas", "url": "./#/atendimento", "icons": [{ "src": "icones/icone-192.png", "sizes": "192x192" }] },
+    { "name": "Tarefas", "short_name": "Tarefas", "url": "./#/tarefas", "icons": [{ "src": "icones/icone-192.png", "sizes": "192x192" }] },
+    { "name": "Meu Dia", "short_name": "Meu Dia", "url": "./#/meu-dia", "icons": [{ "src": "icones/icone-192.png", "sizes": "192x192" }] },
+    { "name": "Nova reunião", "short_name": "Reunião", "url": "./#/agenda/nova", "icons": [{ "src": "icones/icone-192.png", "sizes": "192x192" }] }
+  ]
+}

@@ -1,0 +1,8 @@
+services:
+  email-bridge:
+    build: .
+    container_name: rainbyte-email-bridge
+    restart: unless-stopped
+    env_file: .env
+    ports:
+      - "8025:8025"

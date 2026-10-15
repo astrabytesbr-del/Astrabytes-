@@ -1,0 +1,76 @@
+/* =========================================================
+   FLUXO GUIADO — peças do NcFluxoGuiado (Fonte 26)
+   Só tokens do kit. Tela de domínio não estiliza fluxo.
+   ========================================================= */
+
+/* Etapa já alcançada no indicador: dá para voltar nela (§53). */
+.nc-etapa-botao {
+  display: flex; align-items: center; gap: 10px; min-width: 0;
+  border: 0; background: none; padding: 0; cursor: pointer; color: inherit; font: inherit;
+  border-radius: var(--nc-radius-capsule);
+}
+.nc-etapa-botao:hover .nc-etapa-nome { color: var(--nc-text); text-decoration: underline; }
+.nc-etapa-botao:focus-visible { outline: 3px solid var(--nc-accent-focus); outline-offset: 3px; }
+
+/* Card de escolha indisponível: continua visível e explica. */
+.nc-escolha-card:disabled { cursor: not-allowed; opacity: .62; transform: none; box-shadow: var(--nc-lift-1); }
+.nc-escolha-card .nc-escolha-motivo { color: var(--nc-warning-strong); }
+
+/* A pergunta da etapa recebe o foco ao trocar de etapa (§50). */
+.nc-fluxo-pergunta { outline: none; }
+.nc-fluxo-pergunta:focus-visible { outline: 3px solid var(--nc-accent-focus); outline-offset: 4px; border-radius: var(--nc-radius-sm); }
+
+/* Resumo de pendências — aparece depois de tentar continuar (§99). */
+.nc-fluxo-pendencias {
+  display: flex; flex-direction: column; gap: 6px;
+  padding: 13px 18px; margin-bottom: 16px;
+  border-radius: var(--nc-radius-md);
+  border: 1px solid var(--nc-danger);
+  background: var(--nc-danger-soft);
+  color: var(--nc-danger-strong);
+}
+.nc-fluxo-pendencias strong { font-size: 15px; font-weight: 600; }
+.nc-fluxo-pendencias ul { margin: 0; padding-left: 20px; font-size: 14px; line-height: 1.5; }
+
+/* Avisos que não bloqueiam (§98). */
+.nc-fluxo-avisos {
+  display: flex; flex-direction: column; gap: 6px;
+  padding: 13px 18px; margin-bottom: 16px;
+  border-radius: var(--nc-radius-md);
+  border: 1px solid var(--nc-warning);
+  background: var(--nc-warning-soft);
+  color: var(--nc-text);
+}
+.nc-fluxo-avisos strong { font-size: 15px; font-weight: 600; color: var(--nc-warning-strong); }
+.nc-fluxo-avisos ul { margin: 0; padding-left: 20px; font-size: 14px; line-height: 1.5; }
+
+/* Revisão: um bloco por etapa, com "Corrigir" (§102, §104). */
+.nc-fluxo-revisao { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
+.nc-fluxo-bloco {
+  padding: 16px 18px; border-radius: var(--nc-radius-md);
+  border: 1px solid var(--nc-border);
+  background: var(--nc-surface-1);
+  box-shadow: var(--nc-lift-1);
+  display: flex; flex-direction: column; gap: 4px; min-width: 0;
+}
+.nc-fluxo-bloco.pendente { border-color: var(--nc-danger); }
+.nc-fluxo-bloco-topo { display: flex; align-items: center; gap: 10px; margin-bottom: 4px; }
+.nc-fluxo-bloco-topo h4 { margin: 0; font-size: 16px; font-weight: 600; flex: 1 1 auto; min-width: 0; }
+
+/* Processando — estado próprio, sem segundo clique (§113–114). */
+.nc-fluxo-processando { display: flex; align-items: center; gap: 12px; }
+.nc-fluxo-processando svg { width: 22px; height: 22px; animation: nc-fluxo-gira 1.1s linear infinite; }
+@keyframes nc-fluxo-gira { to { transform: rotate(360deg); } }
+
+/* Prévia de parcelas e listas curtas dentro da etapa. */
+.nc-fluxo-previa { display: grid; gap: 8px; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); margin-top: 10px; }
+.nc-fluxo-previa span {
+  padding: 8px 12px; border-radius: var(--nc-radius-sm);
+  background: var(--nc-surface-2); border: 1px solid var(--nc-border);
+  font-size: 13px; color: var(--nc-text-soft);
+}
+.nc-fluxo-previa strong { display: block; font-size: 14px; color: var(--nc-text); }
+
+@media (prefers-reduced-motion: reduce) {
+  .nc-fluxo-processando svg { animation: none; }
+}

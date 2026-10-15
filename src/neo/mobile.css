@@ -1,0 +1,311 @@
+/* =========================================================
+   COMPOSIÇÃO COMPACTA — celular e tablet em pé (Fonte 38)
+   =========================================================
+   Tudo aqui vale só quando o shell decidiu `.compacta` (pela
+   capacidade real, em composicao.jsx). Nada muda de material:
+   porcelana, vidro, raios, tipografia e cores são os mesmos.
+   Muda a COMPOSIÇÃO:
+
+     cabeçalho compacto → palco rolável → botão flutuante →
+     barra de navegação inferior (área segura respeitada).
+
+   `.estreita` = celular (< 700 px): lista e detalhe viram duas
+   páginas. Tablet em pé mantém os dois lado a lado.
+   ========================================================= */
+
+body:has(.app-shell.compacta) {
+  overflow: hidden;
+  overscroll-behavior: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.app-shell.compacta {
+  width: calc(100vw / var(--nc-escala)); height: calc(100vh / var(--nc-escala)); height: calc(100dvh / var(--nc-escala)); min-height: 0;
+  border-radius: 0;
+  padding: var(--nc-safe-top) var(--nc-safe-right) 0 var(--nc-safe-left);
+}
+.app-shell.compacta button, .app-shell.compacta a { touch-action: manipulation; }
+/* iOS dá zoom em campo com fonte < 16 px — no celular, nunca. */
+.app-shell.compacta input, .app-shell.compacta select, .app-shell.compacta textarea { font-size: 16px; }
+
+/* Cabeçalho e navegação inferior: fixos na composição */
+.app-shell.compacta .nc-mh { position: relative; z-index: 6; }
+.app-shell.compacta .nc-mnav { position: relative; z-index: 6; }
+.app-shell.compacta .nc-mnav-item { min-height: 60px; }
+
+/* ---------- Palco ---------- */
+.app-shell.compacta .work-stage {
+  flex: 1 1 auto; min-height: 0;
+  padding: 10px 10px 0;
+}
+.app-shell.compacta .nc-title { display: none; }   /* o título está no cabeçalho */
+.app-shell.compacta .nc-panel { border-radius: 22px; margin-bottom: 10px; }
+.app-shell.compacta .nc-panel-body { padding: 14px; }
+.app-shell.compacta .nc-panel-body.flush { padding: 0; }
+
+/* Barra de ferramentas: busca numa linha inteira, abas roláveis */
+.app-shell.compacta .nc-panel-toolbar { padding: 10px 12px; gap: 8px; }
+.app-shell.compacta .nc-panel-toolbar > .nc-spacer { display: none; }
+.app-shell.compacta .nc-panel-toolbar > .nc-tabs {
+  flex: 1 1 100%; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none;
+}
+.app-shell.compacta .nc-panel-toolbar > .nc-tabs::-webkit-scrollbar { display: none; }
+.app-shell.compacta .nc-tabs .nc-tab { flex: 0 0 auto; }
+.app-shell.compacta .nc-panel-toolbar > .nc-field.grow { flex: 1 1 100%; min-width: 0; }
+/* Barra com seletor (ex.: pasta da caixa de e-mail): seletor, filtros e ⋮
+   na primeira linha; a busca desce para a linha de baixo, inteira. */
+.app-shell.compacta .nc-panel-toolbar:has(> div > .nc-field) > div:has(> .nc-field) { flex: 1 1 140px; min-width: 0; }
+.app-shell.compacta .nc-panel-toolbar:has(> div > .nc-field) > .nc-field.grow { order: 9; }
+
+/* Métricas: carrossel de cartões, um dedo de rolagem */
+.app-shell.compacta .nc-metrics {
+  display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x mandatory;
+  scrollbar-width: none; padding-bottom: 2px;
+}
+.app-shell.compacta .nc-metrics::-webkit-scrollbar { display: none; }
+.app-shell.compacta .nc-metric { flex: 0 0 min(46%, 220px); scroll-snap-align: start; }
+.app-shell.compacta .nc-metric strong { font-size: 24px; }
+
+/* Formulários e ações de ficha */
+.app-shell.compacta .nc-form-row { grid-template-columns: minmax(0, 1fr); }
+.app-shell.compacta .nc-ficha-acoes { display: flex; flex-wrap: nowrap; overflow-x: auto; gap: 8px; scrollbar-width: none; padding-bottom: 2px; }
+.app-shell.compacta .nc-ficha-acoes .nc-btn { flex: 0 0 auto; }
+
+/* Linhas: alvo confortável; o lado direito não esmaga o nome */
+.app-shell.compacta .nc-row { min-height: 60px; }
+.app-shell.estreita .nc-row-side { max-width: 46%; flex-wrap: wrap; justify-content: flex-end; gap: 6px; }
+
+/* ---------- Lista e detalhe ---------- */
+.app-shell.compacta:not(.estreita) .nc-split,
+.app-shell.compacta:not(.estreita) .nc-split.wide { grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); }
+
+.app-shell.estreita .nc-split { display: block; height: 100%; }
+.app-shell.estreita .nc-split > * { height: 100%; border-right: 0; }
+.app-shell.estreita .nc-split.ver-lista > :not(:first-child) { display: none; }
+.app-shell.estreita .nc-split.ver-detalhe > :first-child { display: none; }
+/* No detalhe, a barra e as métricas da LISTA saem de cena */
+.app-shell.estreita .nc-panel:has(.nc-split.ver-detalhe) > .nc-panel-toolbar { display: none; }
+.app-shell.estreita .nc-panel-body:has(> .nc-split.ver-detalhe) > :not(.nc-split) { display: none; }
+.app-shell.estreita .nc-split.ver-detalhe > * { animation: nc-empurra .22s ease-out; }
+@keyframes nc-empurra { from { opacity: 0; transform: translateX(24px); } to { opacity: 1; transform: none; } }
+
+/* ---------- Conversa ---------- */
+.app-shell.compacta .nc-bubble { max-width: 86%; }
+.app-shell.compacta .nc-grupo-corpo { max-width: 86%; }
+.app-shell.compacta .nc-chat-head { padding: 10px 12px; gap: 10px; }
+.app-shell.estreita .nc-chat-head .nc-chat-acoes .nc-tag { display: none; }
+.app-shell.compacta .nc-chat-body { padding: 14px 12px; }
+.app-shell.compacta .nc-composer { padding: 10px 10px calc(10px + var(--nc-safe-bottom)); }
+.app-shell.estreita .nc-composer-acoes { flex-wrap: wrap; gap: 8px; }
+.app-shell.estreita .nc-composer-acoes > .nc-spacer { display: none; }
+.app-shell.estreita .nc-composer-acoes > .nc-btn.solid { flex: 1 1 100%; justify-content: center; }
+.app-shell.estreita .nc-composer-acoes > div:has(> .nc-field) { flex: 1 1 140px; }
+.app-shell.compacta .nc-compositor-texto textarea { padding: 13px 15px; }
+
+/* ---------- Quadro (kanban): colunas deslizam ---------- */
+.app-shell.compacta .nc-board { overflow-x: auto; scroll-snap-type: x mandatory; gap: 10px; }
+.app-shell.compacta .nc-col { flex: 0 0 min(calc(82vw / var(--nc-escala)), 340px); scroll-snap-align: center; }
+
+/* Tabelas largas rolam dentro da própria caixa, nunca a página */
+.app-shell.compacta .nc-tabela-caixa { overflow-x: auto; }
+
+/* ---------- Modal vira folha de baixo ---------- */
+.app-shell.compacta .nc-overlay { place-items: end stretch; padding: 0; }
+.app-shell.compacta .nc-dialog {
+  width: 100%; max-width: none; max-height: calc(92dvh / var(--nc-escala));
+  border-radius: 26px 26px 0 0; padding: 22px 18px calc(18px + var(--nc-safe-bottom));
+  animation: nc-folha-sobe .26s ease-out;
+}
+.app-shell.compacta .nc-dialog::before {
+  content: ''; display: block; width: 44px; height: 5px; margin: -8px auto 14px;
+  border-radius: 999px; background: var(--nc-line);
+}
+.app-shell.compacta .nc-dialog-actions {
+  position: sticky; bottom: calc(-18px - var(--nc-safe-bottom)); margin: 20px -18px calc(-18px - var(--nc-safe-bottom));
+  padding: 12px 18px calc(12px + var(--nc-safe-bottom));
+  background: var(--nc-porcelain); border-top: 1px solid var(--nc-line);
+}
+.app-shell.compacta .nc-dialog-actions .nc-btn { flex: 1 1 0; justify-content: center; min-height: 48px; }
+@keyframes nc-folha-sobe { from { transform: translateY(40px); opacity: .4; } to { transform: none; opacity: 1; } }
+
+/* Sala de vídeo ocupa a tela */
+.app-shell.compacta .nc-sala { width: calc(100vw / var(--nc-escala)); height: calc(100dvh / var(--nc-escala)); border-radius: 0; }
+.app-shell.compacta .nc-sala-topo { flex-wrap: wrap; padding: calc(10px + var(--nc-safe-top)) 12px 10px; }
+.app-shell.compacta .nc-sala-topo .nc-tag { display: none; }
+
+/* Chamada recebida e aviso: acima da barra inferior */
+.app-shell.compacta .nc-ligacao { left: 10px; right: 10px; width: auto; bottom: calc(80px + var(--nc-safe-bottom)); flex-wrap: wrap; }
+.app-shell.compacta .toast { bottom: calc(150px + var(--nc-safe-bottom)); }
+
+/* ---------- Botão flutuante (a ação do dock) ---------- */
+.nc-fab-ancora { position: relative; flex: 0 0 0; height: 0; z-index: 7; }
+.nc-fab {
+  position: absolute; z-index: 7;
+  right: calc(14px + var(--nc-safe-right));
+  bottom: 14px;
+  display: inline-flex; align-items: center; gap: 8px;
+  min-height: 54px; max-width: calc(100% - 28px); padding: 0 22px 0 18px;
+  border-radius: 999px; border: 1px solid var(--nc-accent-border);
+  background: var(--nc-accent-solid); color: var(--nc-on-accent);
+  font: inherit; font-size: 15px; font-weight: 700; cursor: pointer;
+  box-shadow: 0 10px 22px var(--nc-accent-shadow), inset 0 2px 0 var(--nc-reflex-suave);
+  animation: nc-folha-sobe .25s ease-out;
+}
+.nc-fab svg { width: 22px; height: 22px; flex: 0 0 auto; }
+.nc-fab span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nc-fab:active { transform: scale(.97); }
+.nc-fab:focus-visible { outline: 3px solid var(--nc-accent-focus); outline-offset: 3px; }
+.nc-fab-badge {
+  position: absolute; top: -4px; right: -2px; min-width: 20px; height: 20px; padding: 0 5px;
+  display: grid; place-items: center; border-radius: 999px;
+  background: var(--nc-coral); color: var(--nc-surface-1); font-size: 11px; font-style: normal;
+}
+/* Respiro para o último item não ficar atrás do botão */
+.app-shell.compacta:has(.nc-fab) .nc-panel-body:not(.flush),
+.app-shell.compacta:has(.nc-fab) .nc-split > :first-child,
+.app-shell.compacta:has(.nc-fab) .menu-stage.grade-app { padding-bottom: 82px; }
+/* No detalhe (conversa, ficha) o botão sairia por cima do compositor */
+.app-shell.estreita:has(.nc-split.ver-detalhe) .nc-fab-ancora { display: none; }
+/* Teclado aberto: some o que não é o campo (barra e botão).
+   Com folha/modal aberto NÃO: a barra voltando ao perder o foco
+   mudava a altura do palco no meio do toque, a folha subia e o
+   toque em "Salvar"/"Pronto" caía na barra de baixo. */
+.app-shell.compacta:not(:has(.nc-overlay)):has(input:focus, textarea:focus) .nc-mnav,
+.app-shell.compacta:not(:has(.nc-overlay)):has(input:focus, textarea:focus) .nc-fab-ancora { display: none; }
+
+/* ---------- Início e casas: grade de ícones ---------- */
+.app-shell.compacta .menu-stage.grade-app { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 14px 14px 24px; }
+.grade-app .channel-grid {
+  height: auto; grid-template-rows: none; grid-auto-rows: auto;
+  grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px 12px;
+}
+.app-shell.compacta:not(.estreita) .grade-app .channel-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 18px; }
+.grade-app .channel { aspect-ratio: 1 / 1.02; border-radius: 22px; gap: 6px; padding: 8px 4px; box-shadow: 0 4px 0 var(--nc-sombra-contato), 0 9px 16px var(--nc-sombra-suave), inset 0 2px 0 var(--nc-surface-1); }
+.grade-app .channel::before { border-radius: 18px 18px 46% 46%; }
+.grade-app .channel-icon { width: 42px; height: 42px; }
+.grade-app .channel-label { font-size: 13px; padding: 0 2px; line-height: 1.15; }
+.app-shell.compacta:not(.estreita) .grade-app .channel-icon { width: 54px; height: 54px; }
+.app-shell.compacta:not(.estreita) .grade-app .channel-label { font-size: 15px; }
+
+.inicio-compacto { overflow-y: auto; padding: 16px 14px 24px !important; display: block !important; }
+.inicio-compacto .menu-stage.grade-app { overflow: visible; padding: 0; }
+.nc-saudacao { padding: 4px 4px 14px; }
+.nc-saudacao p { margin: 0; font-size: 15px; color: var(--nc-text-soft); }
+.nc-saudacao h1 { margin: 2px 0 0; font-size: 30px; font-weight: 650; letter-spacing: -.02em; }
+.nc-resumo-dia { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-bottom: 18px; }
+.nc-resumo-item {
+  display: grid; justify-items: start; align-content: start; gap: 2px; min-height: 104px; padding: 12px;
+  border-radius: 20px; border: 1px solid var(--nc-border); background: var(--nc-porcelain);
+  box-shadow: var(--nc-inset), 0 6px 14px var(--nc-sombra-suave); text-align: left; cursor: pointer; color: var(--nc-text);
+}
+.nc-resumo-item svg { width: 20px; height: 20px; color: var(--nc-accent-solid); margin-bottom: 4px; }
+.nc-resumo-item strong { font-size: 24px; font-weight: 650; font-variant-numeric: tabular-nums; line-height: 1.1; }
+.nc-resumo-item span { font-size: 12px; color: var(--nc-text-soft); }
+.nc-resumo-item small {
+  font-size: 11px; color: var(--nc-coral); font-weight: 650; max-width: 100%;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.nc-resumo-item:active { transform: scale(.98); }
+
+/* ---------- Menu completo (folha) ---------- */
+.nc-folha-fundo { place-items: end stretch !important; padding: 0 !important; z-index: 35; }
+.nc-folha {
+  display: flex; flex-direction: column; width: 100%; height: min(calc(88dvh / var(--nc-escala)), 860px);
+  border-radius: 26px 26px 0 0; border: 1px solid var(--nc-border); border-bottom: 0;
+  background: var(--nc-porcelain); box-shadow: 0 -10px 40px var(--nc-sombra-media);
+  animation: nc-folha-sobe .26s ease-out;
+}
+.nc-folha-alca { display: block; width: 44px; height: 5px; margin: 10px auto 4px; border-radius: 999px; background: var(--nc-line); }
+.nc-folha-topo { display: flex; align-items: center; gap: 10px; padding: 8px 14px 12px; border-bottom: 1px solid var(--nc-line); }
+.nc-folha-busca { flex: 1 1 auto; }
+.nc-folha-corpo { flex: 1 1 auto; overflow-y: auto; padding: 8px 14px calc(18px + var(--nc-safe-bottom)); }
+.nc-folha-grupo header { display: flex; align-items: center; gap: 10px; padding: 14px 4px 6px; }
+.nc-folha-grupo header h2 { flex: 1 1 auto; margin: 0; font-size: 16px; font-weight: 700; }
+.nc-folha-grupo header .nc-icon { width: 30px; height: 30px; }
+.nc-folha-grupo ul { list-style: none; margin: 0; padding: 0; border-radius: 18px; border: 1px solid var(--nc-line); overflow: hidden; background: var(--nc-surface-1); }
+.nc-folha-grupo li + li { border-top: 1px solid var(--nc-line); }
+.nc-folha-item {
+  display: flex; align-items: center; gap: 12px; width: 100%; min-height: 52px; padding: 8px 14px;
+  border: 0; background: transparent; text-align: left; font: inherit; font-size: 15px; color: var(--nc-text); cursor: pointer;
+}
+.nc-folha-item > span:nth-child(2) { flex: 1 1 auto; }
+.nc-folha-item > svg { width: 18px; height: 18px; color: var(--nc-text-mute); }
+.nc-folha-item .nc-icon { width: 30px; height: 30px; }
+.nc-folha-item .nc-icon svg { width: 18px; height: 18px; }
+.nc-folha-item:active { background: var(--nc-info-soft); }
+
+@media (prefers-reduced-motion: reduce) {
+  .nc-fab, .nc-folha, .app-shell.compacta .nc-dialog, .app-shell.estreita .nc-split.ver-detalhe > * { animation: none; }
+}
+
+/* Anula as faixas antigas de chrome.css (que encolhiam o desktop) */
+.app-shell.compacta .menu-stage { min-height: 0; height: auto; }
+.grade-app .channel { min-height: 0; }
+.app-shell.compacta .nc-composer.coluna { grid-template-columns: minmax(0, 1fr); }
+.app-shell.compacta .nc-composer-acoes { min-width: 0; }
+
+/* Compositor do celular: uma linha de ações, só ícones (o nome
+   continua no aria-label) e o enviar redondo no fim. */
+.app-shell.compacta .nc-composer-acoes { flex-wrap: nowrap; }
+.app-shell.compacta .nc-composer-acoes .nc-rotulo-longo { display: none; }
+.app-shell.compacta .nc-composer-acoes .nc-segmento { padding-inline: 14px; }
+.app-shell.compacta .nc-composer-acoes > .nc-btn { padding-inline: 0; width: 48px; justify-content: center; }
+.app-shell.compacta .nc-composer-acoes > .nc-btn.solid { flex: 0 0 52px; width: 52px; min-height: 52px; border-radius: 50%; }
+.app-shell.compacta .nc-composer-acoes > div:has(> .nc-field) { flex: 1 1 auto; min-width: 0; }
+
+/* Barra da tela no celular: na LISTA ficam busca/abas/filtros; no
+   DETALHE ficam só os botões do registro (Editar, Apagar…). */
+.app-shell.estreita .nc-panel:has(.nc-split.ver-lista) > .nc-panel-toolbar > .nc-btn { display: none; }
+.app-shell.estreita .nc-panel:has(.nc-split.ver-detalhe) > .nc-panel-toolbar:has(> .nc-btn) { display: flex; flex-wrap: nowrap; overflow-x: auto; }
+.app-shell.estreita .nc-panel:has(.nc-split.ver-detalhe) > .nc-panel-toolbar > :not(.nc-btn) { display: none; }
+.app-shell.estreita .nc-panel:has(.nc-split.ver-detalhe) > .nc-panel-toolbar > .nc-btn { flex: 0 0 auto; }
+/* Conversa aberta: o cabeçalho do chat já tem as ações (Resolver, ⋮).
+   A barra da lista (Horário, Conectar…) só roubaria altura. */
+.app-shell.estreita .nc-panel:has(.nc-split.ver-detalhe > .nc-chat) > .nc-panel-toolbar.nc-panel-toolbar { display: none; }
+.app-shell.compacta .nc-composer:has(> .nc-composer-linha) { padding: 8px 10px calc(8px + var(--nc-safe-bottom)); }
+.app-shell.compacta .nc-composer-linha .nc-compositor-texto textarea { padding: 12px 16px; }
+.app-shell.compacta .nc-composer-linha .nc-rotulo-longo { display: none; }
+.app-shell.compacta .nc-composer-linha > .nc-btn.solid { flex: 0 0 48px; width: 48px; padding: 0; border-radius: 50%; }
+
+/* Linha: nome e detalhe truncam antes de encostar nas etiquetas */
+.app-shell.compacta .nc-row-main { min-width: 0; flex: 1 1 auto; }
+.app-shell.compacta .nc-row-main strong, .app-shell.compacta .nc-row-main small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.app-shell.compacta .nc-metric strong { font-size: 22px; white-space: nowrap; }
+
+/* Tablet em pé: lista e detalhe lado a lado, altura inteira
+   (anula a faixa antiga que empilhava com 260 px de lista). */
+.app-shell.compacta:not(.estreita) .nc-split { grid-template-rows: minmax(0, 1fr); }
+.app-shell.compacta:not(.estreita) .nc-split > :first-child { border-right: 1px solid var(--nc-line); border-bottom: 0; }
+.app-shell.compacta .nc-chat-head .nc-chat-acoes .nc-tag { display: none; }
+
+/* Tablet: o botão flutuante mora embaixo da LISTA (à esquerda),
+   longe do compositor e das ações do detalhe. */
+.app-shell.compacta:not(.estreita):has(.nc-split) .nc-fab { right: auto; left: calc(24px + var(--nc-safe-left)); }
+
+/* ---------- Celular deitado: pouca altura ---------- */
+.app-shell.baixa .nc-mh { min-height: 48px; padding-block: 4px; }
+.app-shell.baixa .nc-mh-voltar, .app-shell.baixa .nc-mh-util { width: 40px; height: 40px; }
+.app-shell.baixa .nc-mnav-item { min-height: 48px; }
+.app-shell.baixa .nc-mnav-rotulo { display: none; }
+.app-shell.baixa .nc-mnav-item.central .nc-mnav-icone { width: 38px; height: 38px; }
+.app-shell.baixa .nc-panel-toolbar { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+.app-shell.baixa .nc-panel-toolbar > .nc-tabs { flex: 0 0 auto; }
+.app-shell.baixa .nc-panel-toolbar > .nc-field.grow { flex: 0 0 260px; }
+.app-shell.baixa .nc-panel-toolbar > * { flex-shrink: 0; }
+.app-shell.baixa .nc-fab { bottom: 10px; min-height: 46px; }
+.app-shell.baixa .nc-fab span { display: none; }
+.app-shell.baixa .nc-fab { padding: 0 13px; }
+.app-shell.baixa .nc-resumo-dia { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.app-shell.baixa .grade-app .channel-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+.app-shell.baixa .nc-saudacao h1 { font-size: 24px; }
+
+/* Chat do time no celular: no cabeçalho do canal só cabem o
+   nome e os ícones — o tipo já aparece no ícone do canal. */
+.app-shell.compacta .nc-chat-head .nc-rotulo-longo,
+.app-shell.compacta .nc-chat-head .nc-chat-tipo { display: none; }
+
+/* Modal amplo no celular: folha de altura cheia, corpo rola por dentro. */
+.app-shell.compacta .nc-dialog.amplo.amplo {
+  height: calc(96dvh / var(--nc-escala)); max-height: calc(96dvh / var(--nc-escala));
+}
+.app-shell.compacta .nc-dialog.amplo.amplo > .nc-dialog-actions { position: static; margin: 12px -18px calc(-18px - var(--nc-safe-bottom)); }

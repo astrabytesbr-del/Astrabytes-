@@ -1,0 +1,112 @@
+# Evolution API v2.3.7 + Postgres + Redis + wa-bridge (AstraBytes)
+#
+# Segredos ficam em evolution/.env (NÃO versionar). Veja .env.example.
+#
+# Subir:   docker compose up -d --build     (dentro da pasta evolution/)
+# Logs:    docker compose logs -f evolution wa-bridge
+# Parar:   docker compose down              (sem apagar dados; volumes persistem)
+#
+# Antes de atualizar de uma versão antiga, faça o backup do banco:
+#   docker exec evolution-postgres pg_dump -U evolution evolution > backup-evolution.sql
+services:
+  evolution:
+    # Versão FIXA: "latest" hoje aponta para a 2.4 em teste (pré-lançamento).
+    image: evoapicloud/evolution-api:v2.3.7
+    container_name: evolution
+    restart: always
+    ports:
+      # Só nesta máquina. Quem fala com a Evolution é a ponte (rede do docker).
+      - "127.0.0.1:8081:8080"
+    environment:
+      AUTHENTICATION_API_KEY: ${EVOLUTION_APIKEY:?defina EVOLUTION_APIKEY em evolution/.env}
+      SERVER_URL: http://localhost:8081
+      # "*" de propósito: com origem restrita a Evolution responde 500 a
+      # quem chama SEM Origin (a ponte, servidor-servidor). A proteção é a
+      # porta só em 127.0.0.1 + a apikey, que o navegador não tem.
+      CORS_ORIGIN: "*"
+      # Sem CONFIG_SESSION_PHONE_VERSION: a 2.3 busca a versão atual do
+      # WhatsApp Web sozinha (versão fixa e velha causa QR e entrega ruins).
+      DEL_INSTANCE: "false"
+      # ── Banco (Postgres) ──
+      DATABASE_ENABLED: "true"
+      DATABASE_PROVIDER: postgresql
+      DATABASE_CONNECTION_URI: postgresql://evolution:${POSTGRES_PASSWORD:?defina POSTGRES_PASSWORD}@postgres:5432/evolution?schema=public
+      DATABASE_CONNECTION_CLIENT_NAME: evolution
+      DATABASE_SAVE_DATA_INSTANCE: "true"
+      DATABASE_SAVE_DATA_NEW_MESSAGE: "true"
+      DATABASE_SAVE_MESSAGE_UPDATE: "true"
+      DATABASE_SAVE_DATA_CONTACTS: "true"
+      DATABASE_SAVE_DATA_CHATS: "true"
+      # ── Cache (Redis) ──
+      CACHE_REDIS_ENABLED: "true"
+      CACHE_REDIS_URI: redis://redis:6379/6
+      CACHE_REDIS_PREFIX_KEY: ${REDIS_PREFIX:-evolution}
+      CACHE_REDIS_SAVE_INSTANCES: "false"
+      CACHE_LOCAL_ENABLED: "false"
+    depends_on:
+      - postgres
+      - redis
+
+  # Ponte do AstraBytes: webhook, fila anti-ban, tiques, plantão.
+  # A apikey da Evolution fica SÓ aqui; o app usa o BRIDGE_TOKEN.
+  wa-bridge:
+    build: ../wa-bridge
+    container_name: wa-bridge
+    restart: always
+    ports:
+      # Só neste PC. Para o app do CELULAR alcançar a ponte na rede da
+      # empresa, defina PONTE_PORTA=8090 em evolution/.env (abre na rede
+      # local; o token continua obrigatório). Fora da empresa: HTTPS
+      # (Cloudflare Tunnel) — veja docs/app-celular.md.
+      - "${PONTE_PORTA:-127.0.0.1:8090}:8090"
+    environment:
+      EVOLUTION_URL: http://evolution:8080
+      EVOLUTION_APIKEY: ${EVOLUTION_APIKEY}
+      EVOLUTION_INSTANCE: ${EVOLUTION_INSTANCE:-rainbyte}
+      BRIDGE_PORT: "8090"
+      BRIDGE_TOKEN: ${BRIDGE_TOKEN:?defina BRIDGE_TOKEN em evolution/.env}
+      WEBHOOK_SECRET: ${WEBHOOK_SECRET:?defina WEBHOOK_SECRET em evolution/.env}
+      PUBLIC_WEBHOOK_URL: http://wa-bridge:8090
+      APP_ORIGINS: ${APP_ORIGINS:-}
+      # ── Push no celular (opcional) ──
+      # Android: conta de serviço do Firebase (JSON) em evolution/segredos/.
+      FCM_CREDENCIAIS: ${FCM_CREDENCIAIS:-}
+      # iPhone: chave .p8 do APNs em evolution/segredos/ + ids da Apple.
+      APNS_CHAVE: ${APNS_CHAVE:-}
+      APNS_KEY_ID: ${APNS_KEY_ID:-}
+      APNS_TEAM_ID: ${APNS_TEAM_ID:-}
+      APNS_BUNDLE_ID: ${APNS_BUNDLE_ID:-br.com.rainbyte.astrabytes}
+      APNS_AMBIENTE: ${APNS_AMBIENTE:-sandbox}
+      # E-mail do suporte: a ponte escuta o email-bridge para avisar no celular.
+      MAILBRIDGE_URL: ${MAILBRIDGE_URL:-http://host.docker.internal:8025}
+      MAILBRIDGE_TOKEN: ${MAILBRIDGE_TOKEN:-}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - wa_bridge_data:/app/data
+      - ./segredos:/app/segredos:ro
+    depends_on:
+      - evolution
+
+  postgres:
+    image: postgres:16-alpine
+    container_name: evolution-postgres
+    restart: always
+    environment:
+      POSTGRES_USER: evolution
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: evolution
+    volumes:
+      - evolution_pg:/var/lib/postgresql/data
+
+  redis:
+    image: redis:7-alpine
+    container_name: evolution-redis
+    restart: always
+    volumes:
+      - evolution_redis:/data
+
+volumes:
+  evolution_pg:
+  evolution_redis:
+  wa_bridge_data:

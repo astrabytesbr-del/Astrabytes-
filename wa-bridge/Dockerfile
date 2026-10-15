@@ -1,0 +1,7 @@
+FROM node:20-alpine
+WORKDIR /app
+COPY package.json server.js push.js ./
+ENV DATA_DIR=/app/data
+VOLUME ["/app/data"]
+EXPOSE 8090
+CMD ["node", "server.js"]

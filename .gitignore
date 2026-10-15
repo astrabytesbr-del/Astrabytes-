@@ -1,0 +1,27 @@
+node_modules
+dist
+.env.local
+email-bridge/.env
+email-bridge/node_modules
+evolution/.env
+wa-bridge/.env
+wa-bridge/data
+.env.local.antes-da-ponte
+evolution/*.bak
+evolution/backup-*.sql
+.env.mobile
+evolution/segredos/*
+!evolution/segredos/LEIA-ME.txt
+android/app/google-services.json
+
+# extras: qualquer .env, chaves e backups
+.env
+.env.*
+!.env.example
+!.env.mobile.example
+**/.env
+*.p8
+*.pem
+ios/App/App/GoogleService-Info.plist
+*.bak
+*.sql
