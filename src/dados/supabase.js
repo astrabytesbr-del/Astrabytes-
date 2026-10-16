@@ -11,11 +11,24 @@
 
 import { createClient } from '@supabase/supabase-js';
 
-const url = import.meta.env.VITE_SUPABASE_URL;
-const chave = import.meta.env.VITE_SUPABASE_ANON_KEY;
+/* Valor colado no painel de deploy às vezes chega com aspas, espaço ou
+   o próprio nome da variável ("VITE_X=..."). Limpa antes de usar. */
+function limpar(v, nome) {
+  const semAspas = (t) => t.trim().replace(/^["']|["']$/g, '').trim();
+  return semAspas(semAspas(String(v || '')).replace(new RegExp(`^${nome}\\s*=\\s*`), ''));
+}
+const urlBruta = limpar(import.meta.env.VITE_SUPABASE_URL, 'VITE_SUPABASE_URL').replace(/\/+$/, '');
+const chave = limpar(import.meta.env.VITE_SUPABASE_ANON_KEY, 'VITE_SUPABASE_ANON_KEY');
+const urlValida = /^https?:\/\/[^\s/]+/.test(urlBruta);
 
-export const supabasePronto = Boolean(url && chave);
-export const supabase = supabasePronto ? createClient(url, chave) : null;
+/** Configuração quebrada (URL inválida): a Entrada mostra o motivo em vez de tela branca. */
+export const supabaseErroConfig = urlBruta && !urlValida
+  ? 'VITE_SUPABASE_URL não é um endereço válido. No painel de deploy, o valor deve ser só https://<projeto>.supabase.co (sem aspas e sem o nome da variável).'
+  : (urlBruta && !chave ? 'Falta a VITE_SUPABASE_ANON_KEY no deploy.' : '');
+if (supabaseErroConfig) console.error('[supabase]', supabaseErroConfig);
+
+export const supabasePronto = Boolean(urlValida && chave);
+export const supabase = supabasePronto ? createClient(urlBruta, chave) : null;
 
 export async function entrar(email, senha) {
   const { data, error } = await supabase.auth.signInWithPassword({ email, password: senha });

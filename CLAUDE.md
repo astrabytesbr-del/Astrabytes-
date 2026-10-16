@@ -58,7 +58,8 @@ Um repositório, **dois apps** e **dois bancos**. Toda mudança deve considerar 
 
 ## Infra
 
-- Site: Cloudflare Pages (build `npm run build`, saída `dist`, `NODE_VERSION=22`).
+- Site: Cloudflare Workers com assets estáticos (`wrangler.jsonc`, worker `astrabytes`, build `npm run build`, saída `dist`, `NODE_VERSION=22`). Variáveis `VITE_*` em Settings → **Build** (não runtime). Rotas com `#/`: arquivo inexistente responde 404 de propósito.
+- Service worker (`public/sw.js`): ao mudar a estratégia de cache, suba a `VERSAO`.
 - Ponte do WhatsApp e email-bridge rodam no PC da empresa (docker em `evolution/`) e
   saem por Cloudflare Tunnel: `ponte.astrabytes.com.br`, `email.astrabytes.com.br`.
   A ponte aceita o painel por `APP_ORIGINS` em `evolution/.env`.

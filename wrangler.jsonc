@@ -1,0 +1,11 @@
+// Deploy do painel (Cloudflare Workers, assets estáticos).
+// O app usa rotas com "#/", então arquivo que não existe responde 404
+// (e não a página HTML, que vira "MIME type text/html" e tela branca).
+{
+  "name": "astrabytes",
+  "compatibility_date": "2026-10-01",
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "none"
+  }
+}

@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { LogIn, KeyRound, Laptop } from 'lucide-react';
 import { NcPanel, NcButton, NcScreenTitle } from '../neo';
 import { NcTexto, NcEmail } from '../neo/NcFields.jsx';
-import { supabasePronto, entrar, sair, perfilAtual } from '../dados/supabase.js';
+import { supabasePronto, supabaseErroConfig, entrar, sair, perfilAtual } from '../dados/supabase.js';
 import { store, CURRENT_USER } from '../dados/store.js';
 import { encerrarSessao } from '../dados/sessao.js';
 
@@ -15,6 +15,8 @@ import { encerrarSessao } from '../dados/sessao.js';
    Com chaves, usa o mesmo login do RainByte (Supabase Auth +
    public.users) e liga o store na org da pessoa.
    ========================================================= */
+
+const ehMaquinaLocal = typeof location !== 'undefined' && /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
 
 const PAPEIS = { ADMIN: 'Administrador', GESTOR: 'Gestor', COLABORADOR: 'Colaborador', SUPORTE: 'Suporte', FINANCEIRO: 'Financeiro' };
 
@@ -42,10 +44,11 @@ function motivoDoErro(e) {
 
 export function useSessao() {
   const [estado, setEstado] = useState(() => ({
-    pronta: !supabasePronto,
+    // Deploy com URL do Supabase quebrada: não cai no modo local calado.
+    pronta: !supabasePronto && !supabaseErroConfig,
     carregando: supabasePronto,
     modo: 'local',
-    erro: '',
+    erro: supabaseErroConfig,
   }));
 
   async function conectarCom(perfil) {
@@ -112,8 +115,9 @@ export default function Entrada({ sessao }) {
               <NcEmail label="Qual é o seu e-mail?" ajuda="O mesmo que você usa no AstraBytes." value={email} onChange={setEmail} autoFocus />
               <NcTexto label="E a senha?" type="password" Icon={KeyRound} value={senha} onChange={setSenha} />
               {sessao.erro && <p className="nc-entrada-erro" role="alert">{sessao.erro}</p>}
-              <NcButton variant="solid" Icon={LogIn} type="submit">Entrar</NcButton>
-              <NcButton variant="quiet" Icon={Laptop} onClick={sessao.usarLocal}>Usar só neste computador</NcButton>
+              {!supabaseErroConfig && <NcButton variant="solid" Icon={LogIn} type="submit">Entrar</NcButton>}
+              {/* Modo local só no próprio PC: no painel publicado, sempre com login. */}
+              {ehMaquinaLocal && !supabaseErroConfig && <NcButton variant="quiet" Icon={Laptop} onClick={sessao.usarLocal}>Usar só neste computador</NcButton>}
             </>
           )}
         </NcPanel>
