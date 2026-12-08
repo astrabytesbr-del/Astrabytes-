@@ -12,6 +12,7 @@ import { opcoesDe, CONTRATACOES, CARGAS, vincularUsuario, opcoesPerfil, definirP
 import { abrirProcesso, passos } from '../../telas/equipe/Onboarding.jsx';
 import { criarTarefa, avisarPessoa } from '../../telas/tarefas/regras.js';
 import { erroData, rotuloDe } from './comum.js';
+import { qtd } from '../../dados/texto.js';
 
 /* =========================================================
    ADMISSÃO GUIADA — pessoa, função, acesso e chegada
@@ -142,7 +143,7 @@ export const fluxoAdmissao = {
             <NcEscolhaCards>
               <NcEscolhaCard Icon={CircleSlash} tone="gray" titulo={ACESSOS.sem} descricao="Só a ficha de RH. O acesso pode ser dado depois." selecionado={dados.acesso === 'sem'} onClick={() => set('acesso', 'sem')} />
               <NcEscolhaCard Icon={KeyRound} tone="blue" titulo={ACESSOS.convidar} descricao={`Cria o login com ${dados.email || 'o e-mail de trabalho'}; ela define a senha pelo convite.`} selecionado={dados.acesso === 'convidar'} onClick={() => set('acesso', 'convidar')} desabilitado={!gerencia} motivo={motivo} />
-              <NcEscolhaCard Icon={Link2} tone="purple" titulo={ACESSOS.vincular} descricao={`${loginsLivres().length} login(s) sem pessoa ligada.`} selecionado={dados.acesso === 'vincular'} onClick={() => set('acesso', 'vincular')} desabilitado={!gerencia || !loginsLivres().length} motivo={!gerencia ? motivo : 'Não há login livre.'} />
+              <NcEscolhaCard Icon={Link2} tone="purple" titulo={ACESSOS.vincular} descricao={`${loginsLivres().length} ${qtd(loginsLivres().length, 'login', 'logins')} sem pessoa ligada.`} selecionado={dados.acesso === 'vincular'} onClick={() => set('acesso', 'vincular')} desabilitado={!gerencia || !loginsLivres().length} motivo={!gerencia ? motivo : 'Não há login livre.'} />
             </NcEscolhaCards>
             {dados.acesso && dados.acesso !== 'sem' && (
               <div className="nc-form-row">

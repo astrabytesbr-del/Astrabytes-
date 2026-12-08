@@ -5,6 +5,7 @@ import { store, nomeColaborador, iniciais, CURRENT_USER } from '../../dados/stor
 import { opColaboradores } from '../../app/opcoes.js';
 import { lerBR, diasAte, quando, dataRelativa, cmpData } from '../../dados/datas.js';
 import { pode, semPermissao, avisar } from './regras.js';
+import { qtd } from '../../dados/texto.js';
 
 /* Ausências e férias (SolicitacoesView › Ausências do RainByte):
    pedido → aprovação do gestor (ausencia:aprovar) → a pessoa sai
@@ -75,7 +76,7 @@ const cfg = {
   nomePlural: 'pedidos',
   objetivo: (t) => {
     const fora = store.list('colaboradores').filter((c) => ausenteHoje(c.id, t)).length;
-    return `${t.filter((a) => a.status === 'pendente').length} esperando aprovação · ${fora} pessoa(s) fora hoje`;
+    return `${t.filter((a) => a.status === 'pendente').length} esperando aprovação · ${fora} ${qtd(fora, 'pessoa', 'pessoas')} fora hoje`;
   },
   busca: (a) => `${nomeColaborador(a.colaborador_id)} ${a.tipo} ${a.motivo}`,
   abas: [
@@ -93,13 +94,13 @@ const cfg = {
   linha: (a) => ({
     lead: { iniciais: iniciais(a.colaborador_id) },
     titulo: `${nomeColaborador(a.colaborador_id)} — ${a.tipo}`,
-    sub: `${periodo(a)} · ${diasDe(a)} dia(s) · começa ${quando(a.inicio)}`,
+    sub: `${periodo(a)} · ${diasDe(a)} ${qtd(diasDe(a), 'dia', 'dias')} · começa ${quando(a.inicio)}`,
     tags: [{ texto: ESTADOS_AUSENCIA[a.status][0], tone: ESTADOS_AUSENCIA[a.status][1], dot: a.status === 'pendente' }],
   }),
   detalhe: (a) => [
     ['Quem', nomeColaborador(a.colaborador_id)],
     ['Tipo', a.tipo],
-    ['Período', `${periodo(a)} · ${diasDe(a)} dia(s)`],
+    ['Período', `${periodo(a)} · ${diasDe(a)} ${qtd(diasDe(a), 'dia', 'dias')}`],
     ['Motivo', a.motivo || '—'],
     ['Situação', ESTADOS_AUSENCIA[a.status][0]],
     a.decidido_por && ['Decidido por', a.decidido_por],
@@ -132,7 +133,7 @@ const cfg = {
       const sobra = direito - feriasComprometidas(f.colaborador_id, f.id);
       return {
         fim: fimAntes ? 'O fim vem antes do começo.'
-          : pedidos > sobra ? `Passa do saldo: pediu ${pedidos} dia(s), restam ${Math.max(0, sobra)} no ano (contando pedidos em aberto).` : null,
+          : pedidos > sobra ? `Passa do saldo: pediu ${pedidos} ${qtd(pedidos, 'dia', 'dias')}, restam ${Math.max(0, sobra)} no ano (contando pedidos em aberto).` : null,
         inicio: f.tipo === 'Férias' && antec && diasAte(f.inicio) != null && diasAte(f.inicio) < antec
           ? `Férias pedem ${antec} dias de antecedência (Configurações → Pessoas).`
           : choque ? `Já existe ${choque.tipo.toLowerCase()} de ${periodo(choque)} para esta pessoa.` : null,

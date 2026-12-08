@@ -6,6 +6,7 @@ import { store, concluida } from '../../dados/store.js';
 import { opReleases } from '../../app/opcoes.js';
 import { hojeBR, quando, chaveBR } from '../../dados/datas.js';
 import { pegar } from './comum.js';
+import { qtd } from '../../dados/texto.js';
 
 /* Roadmap: recursos, correções e módulos, cada um ligado à
    versão em que deve sair (NewRoadmapItemModal do RainByte:
@@ -82,7 +83,7 @@ const cfg = {
   metricas: (todos) => [
     { label: 'Versões planejadas', value: abertas().length, hint: 'ainda não lançadas', tone: 'green' },
     { label: 'Recursos', value: todos.filter((i) => i.tipo === 'recurso').length, hint: 'planejados', tone: 'blue' },
-    { label: 'Correções', value: todos.filter((i) => i.tipo === 'bug').length, hint: `${todos.filter((i) => i.tipo === 'bug' && sevDe(i) === 'critica' && i.status !== 'entregue').length} crítica(s) em aberto`, tone: 'coral' },
+    { label: 'Correções', value: todos.filter((i) => i.tipo === 'bug').length, hint: `${todos.filter((i) => i.tipo === 'bug' && sevDe(i) === 'critica' && i.status !== 'entregue').length} ${qtd(todos.filter((i) => i.tipo === 'bug' && sevDe(i) === 'critica' && i.status !== 'entregue').length, 'crítica', 'críticas')} em aberto`, tone: 'coral' },
     { label: 'Módulos futuros', value: todos.filter((i) => i.tipo === 'modulo').length, hint: 'novas frentes', tone: 'purple' },
   ],
   linha: (i) => ({
@@ -112,7 +113,7 @@ const cfg = {
       <NcSection title={`${r.versao} — ${p.pct}% pronta · ${p.feitas} de ${p.total} tarefas`}>
         <NcProgress value={p.pct} tone={p.pct === 100 ? 'green' : 'blue'} />
         <NcKv label="Para lançar">
-          {criticas ? `${criticas} correção(ões) crítica(s) ainda em aberto — a versão só fecha com elas zeradas` : 'Nenhuma correção crítica em aberto'}
+          {criticas ? `${criticas} ${qtd(criticas, 'correção crítica', 'correções críticas')} ainda em aberto — a versão só fecha com elas zeradas` : 'Nenhuma correção crítica em aberto'}
         </NcKv>
         {irmaos.length > 0 && (
           <NcList>

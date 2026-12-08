@@ -7,6 +7,7 @@ import { euPosso } from '../sistema/Usuarios.jsx';
 import { baixarCsv } from '../../app/exportar.js';
 import { gerarPdfNeo, valorDaCelula } from '../../app/pdfNeo.js';
 import { PERIODOS, intervaloDoPeriodo, dentroDoPeriodo, diaArquivo } from './relatoriosCentral.js';
+import { qtd } from '../../dados/texto.js';
 
 /* Gerar relatório (ReportPeriodModal do RainByte): primeiro os
    filtros — período (com datas próprias), área e pessoa, quando
@@ -129,7 +130,7 @@ export default function GerarRelatorio({ relatorio, onClose, onAviso, pessoaInic
   }
   const auditar = (formato) => registrar({
     categoria: 'exportacao', acao: 'exportou',
-    texto: `baixou o relatório ${relatorio.nome} (${formato}, ${linhas.length} linha(s))`,
+    texto: `baixou o relatório ${relatorio.nome} (${formato}, ${linhas.length} ${qtd(linhas.length, 'linha', 'linhas')})`,
     meta: { relatorio: relatorio.chave, filtros: descricaoFiltros, formato, arquivo: `${nomeArquivo}.${formato === 'PDF' ? 'pdf' : 'csv'}` },
   });
 

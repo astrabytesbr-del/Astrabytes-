@@ -11,6 +11,7 @@ import { garantirModelos, criarProjeto, linhas, ESTADOS_PROJETO } from '../../te
 import { criarTarefa } from '../../telas/tarefas/regras.js';
 import { PRIORIDADES, NOMES_PRIORIDADE } from '../ModalTarefa.jsx';
 import { erroData, antesDe } from './comum.js';
+import { qtd } from '../../dados/texto.js';
 
 /* =========================================================
    NOVO PROJETO GUIADO — do ponto de partida às tarefas
@@ -125,7 +126,7 @@ export const fluxoNovoProjeto = {
         <>
           <NcTextoLongo label="Etapas (uma por linha)" value={dados.tarefas} onChange={muda('tarefas')} placeholder={'Levantamento\nConfiguração\nTreinamento'} opcional />
           <NcSelect label="Quem pega as tarefas?" value={dados.resp_tarefas} onChange={muda('resp_tarefas')} options={opColaboradores('Ninguém ainda (sem responsável)')} />
-          <p className="nc-note">{linhas(dados.tarefas).length} tarefa(s) serão criadas.</p>
+          <p className="nc-note">{linhas(dados.tarefas).length} {qtd(linhas(dados.tarefas).length, 'tarefa será criada.', 'tarefas serão criadas.')}</p>
         </>
       ),
     },
@@ -146,7 +147,7 @@ export const fluxoNovoProjeto = {
       titulo, projeto_id: p.id, responsavel_id: d.resp_tarefas || null, prioridade: d.prioridade, prazo: p.prazo,
       coluna_id: 'todo', sprint_id: null, release_id: null, pontos: null, tags: [],
     }));
-    registrar({ categoria: 'dados', acao: 'fluxo', colecao: 'projetos', texto: `criou o projeto ${p.codigo} “${p.nome}” pelo fluxo guiado (${tarefas.length} tarefa(s))` });
+    registrar({ categoria: 'dados', acao: 'fluxo', colecao: 'projetos', texto: `criou o projeto ${p.codigo} “${p.nome}” pelo fluxo guiado (${tarefas.length} ${qtd(tarefas.length, 'tarefa', 'tarefas')})` });
     return { projeto: p, tarefas };
   },
 

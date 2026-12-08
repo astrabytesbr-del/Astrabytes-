@@ -20,6 +20,7 @@
 import { store, CURRENT_USER, registrar } from '../../dados/store.js';
 import { hojeBR } from '../../dados/datas.js';
 import { avisarPessoa, responsaveisDe, eu, meuPapel, meuDepartamento } from './regras.js';
+import { qtd } from '../../dados/texto.js';
 
 /* Modelos do RainByte (seed `board_templates`) — usados enquanto a
    coleção `modelos_quadro` não existe na semente. */
@@ -180,7 +181,7 @@ export function arquivarCardsConcluidos(q) {
   const ids = new Set(alvo.map((c) => c.id));
   const iso = new Date().toISOString();
   store.update('quadros', q.id, { cards: (q.cards || []).map((c) => (ids.has(c.id) ? { ...c, arquivada_em: iso } : c)) });
-  registrar({ categoria: 'dados', acao: 'arquivou', colecao: 'quadros', texto: `arquivou ${alvo.length} card(s) concluído(s) em ${q.nome}` });
+  registrar({ categoria: 'dados', acao: 'arquivou', colecao: 'quadros', texto: `arquivou ${alvo.length} ${qtd(alvo.length, 'card concluído', 'cards concluídos')} em ${q.nome}` });
   return { n: alvo.length, motivo: null };
 }
 

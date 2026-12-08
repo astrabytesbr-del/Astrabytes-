@@ -2,6 +2,7 @@ import React, { createContext, useContext, useEffect, useRef, useState } from 'r
 import { ArrowRightLeft, ArrowRight, Check } from 'lucide-react';
 import { NcModal, NcList, NcRow, NcTag } from './NcWork.jsx';
 import './quadro-movel.css';
+import { qtd } from '../dados/texto.js';
 
 /* =========================================================
    QUADRO NO CELULAR — uma etapa por vez (Fonte 18 §53, Fonte 29)
@@ -139,7 +140,7 @@ export function NcQuadroMovel({ etapas, atual, onTrocar, renderEtapa, rotulo = '
             >
               <span>{e.nome}</span>
               <span className="nc-qm-conta">{e.wip ? `${e.total}/${e.wip}` : e.total}</span>
-              {e.alerta > 0 && <span className="nc-qm-alerta" aria-label={`${e.alerta} atrasada(s)`} />}
+              {e.alerta > 0 && <span className="nc-qm-alerta" aria-label={`${e.alerta} ${qtd(e.alerta, 'atrasada', 'atrasadas')}`} />}
             </button>
           );
         })}

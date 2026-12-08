@@ -417,7 +417,7 @@ export function NcData({
             type="text"
             inputMode="numeric"
             value={value ?? ''}
-            placeholder="07/08/2026"
+            placeholder="dd/mm/aaaa"
             aria-label={label}
             aria-invalid={!!erro}
             onChange={(e) => onChange(mascaraData(e.target.value))}

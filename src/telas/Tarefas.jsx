@@ -25,6 +25,7 @@ import DetalheTarefa from './tarefas/DetalheTarefa.jsx';
 import QuadroGenerico from './tarefas/QuadroGenerico.jsx';
 import BarraQuadroMovel from './tarefas/BarraQuadroMovel.jsx';
 import { etapaLembrada, lembrarEtapa } from '../neo/quadroMovelEtapa.js';
+import { qtd } from '../dados/texto.js';
 
 /* O quadro do time (KanbanHub): o quadro de Desenvolvimento,
    ligado a Projetos, e os quadros de cada departamento.
@@ -44,7 +45,7 @@ export default function Tarefas({ nav, onAviso, onIr, canal, param }) {
 
   useEffect(() => {
     const n = autoArquivar();
-    if (n) onAviso(`${n} tarefa(s) concluída(s) há tempo foram para o histórico.`);
+    if (n) onAviso(n === 1 ? 'Uma tarefa concluída há tempo foi para o histórico.' : `${n} tarefas concluídas há tempo foram para o histórico.`);
     alertasAutomaticos();
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -235,7 +236,7 @@ export default function Tarefas({ nav, onAviso, onIr, canal, param }) {
         if (!visiveis.length) {
           return (
             <NcEmpty title="Nada aqui">
-              {daColuna.length ? `${daColuna.length} escondida(s) pelos filtros.` : 'Use “Mover” num card de outra etapa, ou crie uma tarefa aqui.'}
+              {daColuna.length ? `${daColuna.length} ${qtd(daColuna.length, 'escondida', 'escondidas')} pelos filtros.` : 'Use “Mover” num card de outra etapa, ou crie uma tarefa aqui.'}
             </NcEmpty>
           );
         }
@@ -269,7 +270,7 @@ export default function Tarefas({ nav, onAviso, onIr, canal, param }) {
                 />
               );
             })}
-            {visiveis.length < daColuna.length && <small>{daColuna.length - visiveis.length} escondida(s) pelos filtros</small>}
+            {visiveis.length < daColuna.length && <small>{daColuna.length - visiveis.length} {qtd(daColuna.length - visiveis.length, 'escondida', 'escondidas')} pelos filtros</small>}
           </>
         );
       }}
@@ -362,7 +363,7 @@ export default function Tarefas({ nav, onAviso, onIr, canal, param }) {
                   <div className="nc-col-body">
                     {visiveis.length === 0 ? (
                       <NcEmpty title="Nada aqui">
-                        {daColuna.length ? `${daColuna.length} escondida(s) pelos filtros.` : 'Arraste um card para esta etapa.'}
+                        {daColuna.length ? `${daColuna.length} ${qtd(daColuna.length, 'escondida', 'escondidas')} pelos filtros.` : 'Arraste um card para esta etapa.'}
                       </NcEmpty>
                     ) : (
                       visiveis.map((t) => {
@@ -400,7 +401,7 @@ export default function Tarefas({ nav, onAviso, onIr, canal, param }) {
                         );
                       })
                     )}
-                    {visiveis.length > 0 && visiveis.length < daColuna.length && <small>{daColuna.length - visiveis.length} escondida(s) pelos filtros</small>}
+                    {visiveis.length > 0 && visiveis.length < daColuna.length && <small>{daColuna.length - visiveis.length} {qtd(daColuna.length - visiveis.length, 'escondida', 'escondidas')} pelos filtros</small>}
                   </div>
                 </div>
               );
@@ -501,7 +502,7 @@ export default function Tarefas({ nav, onAviso, onIr, canal, param }) {
           description="Elas saem do quadro e ficam no histórico, de onde podem voltar. O progresso dos projetos não muda."
           fecharLabel="Não, deixar no quadro"
           acaoLabel="Sim, arquivar"
-          acao={() => { const n = arquivarConcluidas(null); onAviso(n ? `${n} tarefa(s) concluída(s) arquivada(s).` : 'Nenhuma tarefa concluída para arquivar.'); fechar(); }}
+          acao={() => { const n = arquivarConcluidas(null); onAviso(n ? `${n} ${qtd(n, 'tarefa concluída arquivada', 'tarefas concluídas arquivadas')}.` : 'Nenhuma tarefa concluída para arquivar.'); fechar(); }}
           onClose={fechar}
         />
       )}

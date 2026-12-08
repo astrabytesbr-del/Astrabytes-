@@ -24,6 +24,7 @@ import {
 import Pessoa360 from './equipe/Pessoa360.jsx';
 import { abrirProcesso } from './equipe/Onboarding.jsx';
 import BotaoFluxo, { SugestaoFluxo } from '../app/fluxos/BotaoFluxo.jsx';
+import { qtd } from '../dados/texto.js';
 
 /* Pessoas (TeamView do RainByte): quem é quem, quanto cada um
    carrega e o que muda na equipe.
@@ -205,7 +206,7 @@ export default function Equipe({ nav, onAviso, onIr, canal, param }) {
       { rotulo: 'Contratação', valor: 'contratacao' }, { rotulo: 'Admissão', valor: 'admissao' },
       { rotulo: 'Situação', valor: (c) => (c.ativo ? 'Ativo' : 'Desligado') },
     ], filtrados);
-    onAviso(`${filtrados.length} pessoa(s) exportada(s).`);
+    onAviso(`${filtrados.length} ${qtd(filtrados.length, 'pessoa exportada', 'pessoas exportadas')}.`);
   }
 
   const projetosDela = (p) => (p.projetos || []).map(nomeProjeto).join(', ');
@@ -239,9 +240,9 @@ export default function Equipe({ nav, onAviso, onIr, canal, param }) {
         >
           <div className="nc-pane nc-pane-topo">
             <NcMetrics>
-              <NcMetric label="Pessoas" value={ativos.length} hint={`${colaboradores.length - ativos.length} desligada(s)`} tone="blue" />
+              <NcMetric label="Pessoas" value={ativos.length} hint={`${colaboradores.length - ativos.length} ${qtd(colaboradores.length - ativos.length, 'desligada', 'desligadas')}`} tone="blue" />
               <NcMetric label="Áreas" value={porArea.length} hint="com gente ativa" tone="purple" />
-              <NcMetric label="De férias agora" value={deFerias.length} hint={`${proximasFerias.length} saída(s) marcada(s)`} tone="orange" />
+              <NcMetric label="De férias agora" value={deFerias.length} hint={`${proximasFerias.length} ${qtd(proximasFerias.length, 'saída marcada', 'saídas marcadas')}`} tone="orange" />
               <NcMetric label={`Aniversários em ${mes}`} value={niver.length} hint="neste mês" tone="green" />
             </NcMetrics>
           </div>
@@ -263,7 +264,7 @@ export default function Equipe({ nav, onAviso, onIr, canal, param }) {
                         <span className="nc-row-side">
                           {!c.ativo
                             ? <NcTag tone="gray">Desligado</NcTag>
-                            : <NcTag tone={cg.abertas >= LIMITE ? 'coral' : cg.abertas >= LIMITE - 2 ? 'orange' : 'green'}>{cg.abertas} abertas</NcTag>}
+                            : <NcTag tone={cg.abertas >= LIMITE ? 'coral' : cg.abertas >= LIMITE - 2 ? 'orange' : 'green'}>{cg.abertas} {qtd(cg.abertas, 'aberta', 'abertas')}</NcTag>}
                         </span>
                       </NcRow>
                     );
@@ -301,10 +302,10 @@ export default function Equipe({ nav, onAviso, onIr, canal, param }) {
                   </NcSection>
                   <NcSection title="Carga e horas da equipe">
                     <NcProgress value={Math.min(100, Math.round((cargaMedia / LIMITE) * 100))} tone={cargaMedia >= LIMITE ? 'coral' : 'green'} />
-                    <NcKv label="Carga média">{String(Math.round(cargaMedia * 10) / 10).replace('.', ',')} tarefa(s) aberta(s) por pessoa · cabem {LIMITE}</NcKv>
-                    <NcKv label="Banco positivo">{bancos.filter((v) => v > 0).length} pessoa(s) · {rotuloSaldo(somaDe(bancos.filter((v) => v > 0)))}</NcKv>
-                    <NcKv label="Banco zerado">{bancos.filter((v) => v === 0).length} pessoa(s)</NcKv>
-                    <NcKv label="Banco negativo">{bancos.filter((v) => v < 0).length} pessoa(s) · {rotuloSaldo(somaDe(bancos.filter((v) => v < 0)))}</NcKv>
+                    <NcKv label="Carga média">{String(Math.round(cargaMedia * 10) / 10).replace('.', ',')} {qtd(String(Math.round(cargaMedia * 10) / 10).replace('.', ','), 'tarefa aberta', 'tarefas abertas')} por pessoa · cabem {LIMITE}</NcKv>
+                    <NcKv label="Banco positivo">{bancos.filter((v) => v > 0).length} {qtd(bancos.filter((v) => v > 0).length, 'pessoa', 'pessoas')} · {rotuloSaldo(somaDe(bancos.filter((v) => v > 0)))}</NcKv>
+                    <NcKv label="Banco zerado">{bancos.filter((v) => v === 0).length} {qtd(bancos.filter((v) => v === 0).length, 'pessoa', 'pessoas')}</NcKv>
+                    <NcKv label="Banco negativo">{bancos.filter((v) => v < 0).length} {qtd(bancos.filter((v) => v < 0).length, 'pessoa', 'pessoas')} · {rotuloSaldo(somaDe(bancos.filter((v) => v < 0)))}</NcKv>
                     <NcKv label="Saldo do time">{rotuloSaldo(somaDe(bancos))} no mês, pelas horas apontadas</NcKv>
                   </NcSection>
                   <NcSection title="Pessoas por área">
@@ -412,7 +413,7 @@ export default function Equipe({ nav, onAviso, onIr, canal, param }) {
         nav={nav}
         context={{
           Icon: UsersRound,
-          title: pessoa ? `${pessoa.nome} — ${carga.abertas} abertas` : `${ativos.length} pessoas na equipe`,
+          title: pessoa ? `${pessoa.nome} — ${carga.abertas} ${qtd(carga.abertas, 'aberta', 'abertas')}` : `${ativos.length} pessoas na equipe`,
           subtitle: pessoa ? `${pessoa.cargo} · ${carga.atrasadas} atrasada${carga.atrasadas === 1 ? '' : 's'}` : `${ativos.filter((c) => c.online).length} conectadas agora`,
         }}
         action={{ Icon: UserPlus, title: 'Nova pessoa', subtitle: 'Nome, cargo e contato', onClick: abrirNovo }}

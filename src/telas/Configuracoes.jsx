@@ -15,6 +15,7 @@ import { useSettings, useCollection, store, registrar, CURRENT_USER, colaborador
 import { supabase } from '../dados/supabase.js';
 import { diasDe } from './equipe/Ausencias.jsx';
 import { PERMISSOES, usuarioAtual, usuarioPode, statusDe, STATUS_USUARIO, euPosso } from './sistema/Usuarios.jsx';
+import { qtd } from '../dados/texto.js';
 
 /* Quatro telas da casa Configurações (e o Meu perfil, pelo
    cabeçalho) que compartilham estado de aparência e empresa.
@@ -316,7 +317,7 @@ export default function Configuracoes({ nav, onAviso, onIr, canal, sessao, secao
                 </div>
               </NcSection>
               <NcSection title="Seu momento">
-                <NcKv label="Tarefas abertas">{minhaCarga.abertas}{minhaCarga.atrasadas ? ` · ${minhaCarga.atrasadas} atrasada(s)` : ''}</NcKv>
+                <NcKv label="Tarefas abertas">{minhaCarga.abertas}{minhaCarga.atrasadas ? ` · ${minhaCarga.atrasadas} ${qtd(minhaCarga.atrasadas, 'atrasada', 'atrasadas')}` : ''}</NcKv>
                 <NcKv label="Férias">{(Number(cfg.pessoas?.feriasAno) || 30) - feriasUsadas} dias disponíveis no ano</NcKv>
                 <div className="nc-chips">
                   <NcButton size="sm" Icon={Sunrise} onClick={() => onIr('meu-dia')}>Abrir meu dia</NcButton>

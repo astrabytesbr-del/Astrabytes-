@@ -6,6 +6,7 @@ import { store, nomeCliente, iniciaisDe } from '../../dados/store.js';
 import { opClientes } from '../../app/opcoes.js';
 import { lerBR, paraBR, diasAte, quando, hojeBR, dataRelativa } from '../../dados/datas.js';
 import { pode, PERM, SEM_PERMISSAO, contaPadrao } from './regras.js';
+import { qtd } from '../../dados/texto.js';
 
 /* Assinaturas: a receita recorrente (MRR). "Gerar faturas"
    cria, de uma vez, as faturas das assinaturas que cobram nos
@@ -36,7 +37,7 @@ function gerarFaturas({ onAviso }) {
     store.update('faturas', f.id, { lancamento_id: l.id });
     store.update('assinaturas', a.id, { proxima: proximoMes(a.proxima) });
   });
-  onAviso(`${devidas.length} fatura(s) emitida(s) e lançada(s) em A receber.`);
+  onAviso(`${devidas.length} ${qtd(devidas.length, 'fatura emitida', 'faturas emitidas')} e lançada(s) em A receber.`);
 }
 
 const cfg = {
@@ -56,7 +57,7 @@ const cfg = {
     return [
       { label: 'Receita recorrente', value: brlCurto(mrr(t)), hint: 'por mês', tone: 'gold' },
       { label: 'Ticket médio', value: brlCurto(ativas.length ? mrr(t) / ativas.length : 0), hint: `${ativas.length} assinaturas ativas`, tone: 'blue' },
-      { label: 'Cancelamento', value: `${t.length ? Math.round((canceladas / t.length) * 100) : 0}%`, hint: `${canceladas} cancelada(s)`, tone: canceladas ? 'orange' : 'green' },
+      { label: 'Cancelamento', value: `${t.length ? Math.round((canceladas / t.length) * 100) : 0}%`, hint: `${canceladas} ${qtd(canceladas, 'cancelada', 'canceladas')}`, tone: canceladas ? 'orange' : 'green' },
       { label: 'Cobram em 7 dias', value: ativas.filter((a) => diasAte(a.proxima) <= 7).length, hint: 'prontas para faturar', tone: 'teal' },
     ];
   },

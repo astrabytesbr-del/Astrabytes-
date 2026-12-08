@@ -7,6 +7,7 @@
    ========================================================= */
 
 import { doPc } from './host.js';
+import { cabecalhoSessao, sseComSessao } from './sessaoPonte.js';
 const URL = doPc(import.meta.env.VITE_MAILBRIDGE_URL || '');
 const TOKEN = import.meta.env.VITE_MAILBRIDGE_TOKEN || '';
 
@@ -15,7 +16,7 @@ export const mailReady = Boolean(URL);
 async function req(path, opts = {}) {
   const r = await fetch(URL + path, {
     ...opts,
-    headers: { 'Content-Type': 'application/json', ...(TOKEN ? { 'x-bridge-token': TOKEN } : {}), ...(opts.headers || {}) },
+    headers: { 'Content-Type': 'application/json', ...(TOKEN ? { 'x-bridge-token': TOKEN } : {}), ...(await cabecalhoSessao()), ...(opts.headers || {}) },
   });
   if (!r.ok) {
     let msg = `HTTP ${r.status}`;
@@ -69,7 +70,7 @@ export function moveEmail({ uid, box = 'INBOX', to }) {
 export async function downloadAttachment({ uid, box = 'INBOX', index = 0, filename = 'anexo' }) {
   if (!mailReady) throw new Error('email-bridge não configurado');
   const r = await fetch(`${URL}/attachment?box=${encodeURIComponent(box)}&uid=${encodeURIComponent(uid)}&index=${index}`, {
-    headers: TOKEN ? { 'x-bridge-token': TOKEN } : {},
+    headers: { ...(TOKEN ? { 'x-bridge-token': TOKEN } : {}), ...(await cabecalhoSessao()) },
   });
   if (!r.ok) throw new Error(`anexo → HTTP ${r.status}`);
   const href = window.URL.createObjectURL(await r.blob());
@@ -93,8 +94,8 @@ export async function searchEmails({ q, scope = 'todas', box = 'INBOX' }) {
 /* Push em tempo real (SSE). Devolve a função que cancela. */
 export function subscribeEmails(onEvent) {
   if (!mailReady || typeof EventSource === 'undefined') return () => {};
-  let es;
-  try { es = new EventSource(`${URL}/events${TOKEN ? `?token=${encodeURIComponent(TOKEN)}` : ''}`); } catch { return () => {}; }
-  es.onmessage = (e) => { try { onEvent(JSON.parse(e.data)); } catch { onEvent({}); } };
-  return () => { try { es.close(); } catch { /* noop */ } };
+  return sseComSessao(
+    (sessao) => `${URL}/events?token=${encodeURIComponent(TOKEN)}${sessao ? `&sessao=${encodeURIComponent(sessao)}` : ''}`,
+    (e) => { try { onEvent(JSON.parse(e.data)); } catch { onEvent({}); } },
+  );
 }

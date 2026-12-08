@@ -8,6 +8,7 @@ import { NcSegmentado, NcTextoLongo } from '../../neo/NcFields.jsx';
 import { tabelaOO, rpcOO, erroOO, acaoOO, dataBR, dataHoraBR } from '../../integracoes/orcaoneAdmin.js';
 import { EstadoOrcaone } from './Estado.jsx';
 import { useLeituraOO } from './SegurancaDados.js';
+import { qtd } from '../../dados/texto.js';
 
 /* Recursos ligados, desligados e em beta no OrcaOne (tabela
    feature_flags). O modelo do OrcaOne tem só dois interruptores
@@ -90,7 +91,7 @@ export default function RecursosOO({ nav, onIr, onAviso, canal }) {
   return (
     <>
       <NcStage>
-        <NcScreenTitle Icon={canal.Icon} tone={canal.tone} title="Recursos e beta" subtitle={d.valor ? `${conta('todos')} ligado(s) para todos · ${conta('beta')} em beta` : 'Liga e desliga partes do OrcaOne'} />
+        <NcScreenTitle Icon={canal.Icon} tone={canal.tone} title="Recursos e beta" subtitle={d.valor ? `${conta('todos')} ${qtd(conta('todos'), 'ligado', 'ligados')} para todos · ${conta('beta')} em beta` : 'Liga e desliga partes do OrcaOne'} />
         <NcPanel
           flush
           toolbar={(
@@ -140,7 +141,7 @@ export default function RecursosOO({ nav, onIr, onAviso, canal }) {
       </NcStage>
       <NcDock
         nav={nav}
-        context={{ Icon: ToggleRight, title: d.valor ? `${flags.length} recurso(s) no OrcaOne` : 'Recursos e beta', subtitle: d.valor ? `${conta('beta')} em beta · ${conta('off')} desligado(s)` : 'lendo…' }}
+        context={{ Icon: ToggleRight, title: d.valor ? `${flags.length} ${qtd(flags.length, 'recurso', 'recursos')} no OrcaOne` : 'Recursos e beta', subtitle: d.valor ? `${conta('beta')} em beta · ${conta('off')} ${qtd(conta('off'), 'desligado', 'desligados')}` : 'lendo…' }}
         action={{ Icon: RefreshCw, title: 'Atualizar', subtitle: 'Lê os recursos agora', onClick: () => (d.conexao === 'open' ? d.recarregar().then(() => onAviso('Recursos atualizados.')) : onAviso('Entre no OrcaOne em Integrações.')) }}
       />
       {conf && (

@@ -5,6 +5,7 @@ import { brlCurto, NcSection, NcKv } from '../../neo';
 import { store, nomeColaborador, nomeProjeto, iniciais, nomeCliente, CURRENT_USER } from '../../dados/store.js';
 import { opColaboradores, opProjetos } from '../../app/opcoes.js';
 import { hojeBR, noMesAtual, dataRelativa, cmpData } from '../../dados/datas.js';
+import { qtd } from '../../dados/texto.js';
 
 /* Horas faturáveis: o time tracking que vira fatura. O valor
    da hora vem de Configurações → Financeiro. Faturar junta as
@@ -190,13 +191,13 @@ const porProjeto = {
   dock: {
     contexto: (vis) => {
       const v = vis.filter((p) => p.cliente_id).reduce((s, p) => s + totaisDoProjeto(p.id).aFaturar, 0);
-      return { title: `${brlCurto(v * taxa())} a faturar`, subtitle: `${vis.length} projeto(s) na lista` };
+      return { title: `${brlCurto(v * taxa())} a faturar`, subtitle: `${vis.length} ${qtd(vis.length, 'projeto', 'projetos')} na lista` };
     },
     acao: {
       Icon: Receipt, title: 'Faturar tudo', subtitle: 'Uma fatura por projeto',
       onClick: ({ onAviso }) => {
         const fs = store.list('projetos').filter((p) => p.cliente_id && totaisDoProjeto(p.id).aFaturar > 0).map(faturarProjeto).filter(Boolean);
-        onAviso(fs.length ? `${fs.length} fatura(s) criada(s) como rascunho no Faturamento.` : 'Nenhuma hora de cliente esperando fatura.');
+        onAviso(fs.length ? `${fs.length} ${qtd(fs.length, 'fatura criada', 'faturas criadas')} como rascunho no Faturamento.` : 'Nenhuma hora de cliente esperando fatura.');
       },
     },
   },

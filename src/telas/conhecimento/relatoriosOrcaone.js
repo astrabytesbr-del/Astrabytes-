@@ -12,6 +12,7 @@ import {
   DIA, num, inteiro, pct, quando, dia, simNao, noPeriodo, comPeriodo, lerTabela, diasDoPeriodo, nomesDasContas,
   listaDeContas, opcoesDeAssinante, mascararIp, navegador, curto, media, comContexto, ctxDe,
 } from './relatoriosOrcaoneLeitura.js';
+import { qtd } from '../../dados/texto.js';
 
 /* =========================================================
    RELATÓRIOS AO VIVO DO ORCAONE (Central de relatórios)
@@ -377,7 +378,7 @@ async function saudeDaAuditoria() {
   (r.saude?.areas || []).forEach((a) => linhas.push({
     tipo: 'Conferência', item: a.area,
     situacao: a.ativa === false ? 'Ainda não ativa' : a.ok ? 'Batendo' : 'Faltam eventos',
-    detalhe: `${inteiro(a.fato)} registro(s) × ${inteiro(a.evento)} evento(s) em ${r.saude.dias || 7} dias — ${a.detalhe || ''}`.trim(),
+    detalhe: `${inteiro(a.fato)} ${qtd(inteiro(a.fato), 'registro', 'registros')} × ${inteiro(a.evento)} ${qtd(inteiro(a.evento), 'evento', 'eventos')} em ${r.saude.dias || 7} dias — ${a.detalhe || ''}`.trim(),
     quando: a.ultimo || r.saude.ultimo_evento || null, _ok: a.ativa === false || a.ok,
   }));
   if (r.erroSaude) linhas.push({ tipo: 'Conferência', item: 'Auditoria × fatos', situacao: 'Sem acesso', detalhe: r.erroSaude, quando: null, _ok: false });
@@ -552,7 +553,7 @@ export function relatoriosOrcaone() {
       aviso: `O período aqui é a data em que o teste acaba. Conferido nas ${CONFERIR_TESTE} contas grátis mais novas.`,
       colunas: [
         { rotulo: 'Negócio', valor: nomeConta }, { rotulo: 'E-mail', valor: 'email' }, { rotulo: 'Fim do teste', valor: (l) => quando(l._fimTeste) },
-        { rotulo: 'Faltam', valor: (l) => { const d = diasAte(l._fimTeste); return d >= 0 ? `${d} dia(s)` : `acabou há ${-d} dia(s)`; } },
+        { rotulo: 'Faltam', valor: (l) => { const d = diasAte(l._fimTeste); return d >= 0 ? `${d} ${qtd(d, 'dia', 'dias')}` : `acabou há ${-d} ${qtd(-d, 'dia', 'dias')}`; } },
         { rotulo: 'Cadastro completo', valor: (l) => simNao(l.onboarding_completed) }, { rotulo: 'Orçamentos', valor: (l) => inteiro(l.quotes_count) },
         { rotulo: 'Último orçamento', valor: (l) => dia(l.last_activity_at) },
       ],
@@ -712,7 +713,7 @@ export function relatoriosOrcaone() {
       ],
       resumo: (ls) => { const r = ctxDe(ls).r || {}; return [
         { rotulo: r.medido ? 'MRR (medido)' : 'MRR (estimado)', valor: reais(r.mrr), dica: r.medido ? 'pelas faturas pagas' : 'sem faturas registradas' },
-        { rotulo: 'Recebido no período', valor: reais(ls.reduce((s, x) => s + num(x.recebido), 0)), dica: `${ls.length} mês(es)`, tom: 'green' },
+        { rotulo: 'Recebido no período', valor: reais(ls.reduce((s, x) => s + num(x.recebido), 0)), dica: `${ls.length} ${qtd(ls.length, 'mês', 'mêses')}`, tom: 'green' },
         { rotulo: 'Pagantes', valor: inteiro(r.pagantes), dica: 'hoje' },
         { rotulo: 'Cobranças falhas no mês', valor: inteiro(r.falhasNoMes), dica: 'mês atual', tom: r.falhasNoMes ? 'coral' : undefined },
       ]; },
@@ -822,7 +823,7 @@ export function relatoriosOrcaone() {
       aviso: 'O OrcaOne guarda a série dos últimos dias; períodos maiores mostram só o que existe.',
       colunas: [{ rotulo: 'Dia', valor: (d) => dia(`${d.dia}T12:00:00`) }, { rotulo: 'Ações no app', valor: (d) => inteiro(d.acoes) }],
       resumo: (ls) => { const s = ctxDe(ls).s || {}; return [
-        { rotulo: 'Ações no período', valor: inteiro(ls.reduce((t, d) => t + d.acoes, 0)), dica: `${ls.length} dia(s)` },
+        { rotulo: 'Ações no período', valor: inteiro(ls.reduce((t, d) => t + d.acoes, 0)), dica: `${ls.length} ${qtd(ls.length, 'dia', 'dias')}` },
         { rotulo: 'Pessoas hoje', valor: inteiro(s.unique_users_today), dica: `${inteiro(s.unique_users_this_week)} na semana` },
         { rotulo: 'Pessoas no mês', valor: inteiro(s.unique_users_this_month), dica: 'contas distintas' },
         { rotulo: 'Erros na semana', valor: inteiro(s.errors_this_week), dica: `${inteiro(s.errors_today)} hoje`, tom: num(s.errors_today) ? 'orange' : undefined },
@@ -974,7 +975,7 @@ export function relatoriosOrcaone() {
       ],
       resumo: (ls) => { const n = ctxDe(ls).nps || {}; return [
         { rotulo: 'NPS', valor: n.nps == null ? '—' : n.nps, dica: 'última nota de cada pessoa', tom: n.nps >= 50 ? 'green' : n.nps < 0 ? 'coral' : undefined },
-        { rotulo: 'Respostas', valor: ls.length, dica: `${inteiro(n.total)} pessoa(s)` },
+        { rotulo: 'Respostas', valor: ls.length, dica: `${inteiro(n.total)} ${qtd(inteiro(n.total), 'pessoa', 'pessoas')}` },
         { rotulo: 'Promotores', valor: n.prom ?? 0, dica: 'notas 9 e 10', tom: 'green' },
         { rotulo: 'Detratores', valor: n.det ?? 0, dica: 'notas 0 a 6', tom: n.det ? 'coral' : undefined },
       ]; },
@@ -1113,7 +1114,7 @@ function relatoriosDeSuporte() {
       ],
       resumo: (ls) => { const l = ctxDe(ls).lista || []; const cat = ls.find((g) => g.grupo === 'Categoria'); return [
         { rotulo: 'Chamados', valor: l.length, dica: 'abertos no período' },
-        { rotulo: 'Categoria que mais aparece', valor: cat?.valor || '—', dica: `${inteiro(cat?.total)} chamado(s)` },
+        { rotulo: 'Categoria que mais aparece', valor: cat?.valor || '—', dica: `${inteiro(cat?.total)} ${qtd(inteiro(cat?.total), 'chamado', 'chamados')}` },
         { rotulo: 'Em aberto', valor: l.filter((t) => !resolvido(t)).length, dica: 'ainda sem solução', tom: 'orange' },
       ]; },
     },

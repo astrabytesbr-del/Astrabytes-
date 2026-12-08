@@ -7,6 +7,7 @@ import {
 import { useCollection, useDependencias, doMes, lancamentoVencido, nomeCliente } from '../../dados/store.js';
 import { quando, chaveBR, nomeDoMes, diasAte } from '../../dados/datas.js';
 import { ativos, totais, efetivo, saldoEmCaixa, saldoPorConta, variacao, doMesRef, ehTransferencia } from './regras.js';
+import { qtd } from '../../dados/texto.js';
 
 /* Visão geral do financeiro: a saúde do caixa numa tela — a aba
    FLUXO DE CAIXA do FinanceView do RainByte. Saldo em caixa é a
@@ -67,7 +68,7 @@ export default function VisaoFinanceira({ nav, onIr, canal }) {
           <NcMetrics>
             <NcMetric label="Em caixa" value={brlCurto(caixa)} hint="saldo das contas mais o que já entrou e saiu" tone="gold" />
             <NcMetric label="Resultado do mês" value={brlCurto(saldo)} hint={variacao(saldo, anterior.saldo)} tone={saldo >= 0 ? 'green' : 'coral'} />
-            <NcMetric label="Vence em 7 dias" value={brlCurto(semana.reduce((s, l) => s + (l.tipo === 'receita' ? l.valor : -l.valor), 0))} hint={`${semana.length} lançamento(s)`} tone="blue" />
+            <NcMetric label="Vence em 7 dias" value={brlCurto(semana.reduce((s, l) => s + (l.tipo === 'receita' ? l.valor : -l.valor), 0))} hint={`${semana.length} ${qtd(semana.length, 'lançamento', 'lançamentos')}`} tone="blue" />
             <NcMetric label="Vencidos" value={vencidos.length} hint={brlCurto(vencidos.reduce((s, l) => s + l.valor, 0))} tone={vencidos.length ? 'coral' : 'green'} />
           </NcMetrics>
 
@@ -101,7 +102,7 @@ export default function VisaoFinanceira({ nav, onIr, canal }) {
                   {contas.map((c) => (
                     <NcRow key={c.nome} onClick={() => onIr('cadastros/conta')}>
                       <span className="nc-row-lead"><Landmark strokeWidth={1.9} aria-hidden="true" className="nc-icon gray" /></span>
-                      <span className="nc-row-main"><strong>{c.nome}</strong><small>{c.movimentos} movimento(s){c.cadastrada ? '' : ' · fora do cadastro'}</small></span>
+                      <span className="nc-row-main"><strong>{c.nome}</strong><small>{c.movimentos} {qtd(c.movimentos, 'movimento', 'movimentos')}{c.cadastrada ? '' : ' · fora do cadastro'}</small></span>
                       <span className="nc-row-side"><NcTag tone={c.saldo >= 0 ? 'green' : 'coral'}>{c.saldo >= 0 ? 'Positivo' : 'Negativo'}</NcTag><span className={`nc-row-value ${c.saldo >= 0 ? 'receita' : 'despesa'}`}>{brlCurto(c.saldo)}</span></span>
                     </NcRow>
                   ))}

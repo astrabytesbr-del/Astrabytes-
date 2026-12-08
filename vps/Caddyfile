@@ -1,0 +1,12 @@
+{$PONTE_DOMAIN} {
+	reverse_proxy wa-bridge:8090 {
+		# SSE (/eventos) sem buffer
+		flush_interval -1
+	}
+}
+
+{$EMAIL_DOMAIN} {
+	reverse_proxy email-bridge:8025 {
+		flush_interval -1
+	}
+}

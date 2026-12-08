@@ -7,6 +7,7 @@ import { useDadoOrcaone, carregarNps } from '../../integracoes/orcaoneNegocio.js
 import { fichaDaConta } from '../../integracoes/orcaone.js';
 import { useCollection } from '../../dados/store.js';
 import { EstadoOrcaone } from './Estado.jsx';
+import { qtd } from '../../dados/texto.js';
 
 /* Satisfação: o NPS dos últimos 90 dias (a nota mais recente de
    cada assinante). Nota até 6 dos últimos 30 dias vira tarefa de
@@ -28,7 +29,7 @@ export default function NpsOrcaone({ nav, onIr, onAviso, canal }) {
   return (
     <>
       <NcStage>
-        <NcScreenTitle Icon={canal.Icon} tone={canal.tone} title="Satisfação (NPS)" subtitle={n && n.nps != null ? `NPS ${n.nps} com ${n.total} resposta(s) nos últimos 90 dias` : 'O que os assinantes acham do OrcaOne'} />
+        <NcScreenTitle Icon={canal.Icon} tone={canal.tone} title="Satisfação (NPS)" subtitle={n && n.nps != null ? `NPS ${n.nps} com ${n.total} ${qtd(n.total, 'resposta', 'respostas')} nos últimos 90 dias` : 'O que os assinantes acham do OrcaOne'} />
         <NcPanel>
           {EstadoOrcaone({ d, area: 'admin', onIr }) || (
             <>
@@ -60,7 +61,7 @@ export default function NpsOrcaone({ nav, onIr, onAviso, canal }) {
       </NcStage>
       <NcDock
         nav={nav}
-        context={{ Icon: Smile, title: n?.nps != null ? `NPS ${n.nps}` : 'Satisfação', subtitle: n ? `${n.det} detrator(es) · ${n.total} resposta(s)` : 'lendo…' }}
+        context={{ Icon: Smile, title: n?.nps != null ? `NPS ${n.nps}` : 'Satisfação', subtitle: n ? `${n.det} ${qtd(n.det, 'detrator', 'detratores')} · ${n.total} ${qtd(n.total, 'resposta', 'respostas')}` : 'lendo…' }}
         action={{ Icon: RefreshCw, title: 'Atualizar', subtitle: 'Lê as respostas agora', onClick: () => d.recarregar().then(() => onAviso('NPS atualizado.')) }}
       />
     </>

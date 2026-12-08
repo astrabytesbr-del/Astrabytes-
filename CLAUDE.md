@@ -53,6 +53,9 @@ Um repositório, **dois apps** e **dois bancos**. Toda mudança deve considerar 
 - React 19 + Vite 7, design system **Neo Classic** (`src/neo`). Use a skill `neo-classic`.
 - Antes de entregar: `python3 <skill neo-classic>/scripts/auditar.py .` com 0 erros e `npm run build`.
 - Dados só pelo `store` (`src/dados/store.js`); nada de array mockado em tela.
+- **Celular: teto de altura na área de cima** — cabeçalho 52 px + barra da tela 152 px (3 linhas)
+  = 204 px fixos acima da lista; controles com altura máxima. Garantido pelo `NcPanel`
+  (nunca monte `nc-panel-toolbar` à mão). Regra completa em `docs/regra-celular.md`.
 - Regras de produto em `docs/` (ex.: `docs/regra-compositor-e-suporte.md` — ciclo
   Aguardando/Abertos/Encerrados e "atendente vê só os próprios").
 

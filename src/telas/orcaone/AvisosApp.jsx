@@ -6,6 +6,7 @@ import {
 import { NcTexto, NcTextoLongo } from '../../neo/NcFields.jsx';
 import { useDadoOrcaone, carregarAvisos, publicarAviso, alternarAviso } from '../../integracoes/orcaoneNegocio.js';
 import { EstadoOrcaone } from './Estado.jsx';
+import { qtd } from '../../dados/texto.js';
 
 /* Avisos no app do OrcaOne: a faixa que todos os usuários veem
    ao entrar (novidade, manutenção, promoção). Publicar, tirar do
@@ -52,7 +53,7 @@ export default function AvisosAppOrcaone({ nav, onIr, onAviso, canal }) {
       </NcStage>
       <NcDock
         nav={nav}
-        context={{ Icon: Megaphone, title: `${ativos.length} aviso(s) no ar`, subtitle: 'no app do OrcaOne' }}
+        context={{ Icon: Megaphone, title: `${ativos.length} ${qtd(ativos.length, 'aviso', 'avisos')} no ar`, subtitle: 'no app do OrcaOne' }}
         action={{ Icon: Plus, title: 'Novo aviso', subtitle: 'Aparece para todos os usuários', onClick: () => (d.conexao === 'open' ? setNovo({ texto: '', link: '', linkTexto: '' }) : onAviso('Entre no OrcaOne em Integrações.')) }}
       />
       {novo && (

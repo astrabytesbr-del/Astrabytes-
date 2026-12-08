@@ -7,6 +7,7 @@ import {
 import { useCollection, nomeCliente } from '../../dados/store.js';
 import { paraBR, diasAte, quando, chaveBR } from '../../dados/datas.js';
 import { saldoEmCaixa, ativos } from './regras.js';
+import { qtd } from '../../dados/texto.js';
 
 /* Fluxo de caixa: para onde o saldo vai, contando o que ainda
    está em aberto. Começa no saldo de hoje (pago e recebido) e
@@ -96,7 +97,7 @@ export default function FluxoCaixa({ nav, onIr, canal }) {
                 <NcList>
                   {semanas.map((s) => (
                     <NcRow key={s.id} statica>
-                      <span className="nc-row-main"><strong>{s.rotulo}</strong><small>{s.n} lançamento(s) · {brlCurto(s.entra)} entra · {brlCurto(s.sai)} sai</small></span>
+                      <span className="nc-row-main"><strong>{s.rotulo}</strong><small>{s.n} {qtd(s.n, 'lançamento', 'lançamentos')} · {brlCurto(s.entra)} entra · {brlCurto(s.sai)} sai</small></span>
                       <span className="nc-row-side">
                         <NcTag tone={s.entra - s.sai >= 0 ? 'green' : 'coral'}>{s.entra - s.sai >= 0 ? 'Sobra' : 'Falta'}</NcTag>
                         <span className={`nc-row-value ${s.entra - s.sai >= 0 ? 'receita' : 'despesa'}`}>{brlCurto(Math.abs(s.entra - s.sai))}</span>

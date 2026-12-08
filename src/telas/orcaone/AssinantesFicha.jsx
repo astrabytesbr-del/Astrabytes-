@@ -12,6 +12,7 @@ import {
   lerFicha, lerNotas, gravarNota, fixarNota, lerAtividades, ATIVIDADES_POR_VEZ, rotuloEntidade, rotuloAcao,
   mandarTrocaDeSenha, trocarEmail, cancelarAssinatura, ehPro, suspensa, testeAtivo, diasAte,
 } from './assinantesDados.js';
+import { qtd } from '../../dados/texto.js';
 
 /* Ficha completa de um assinante, com as ações do painel admin
    do OrcaOne. Ação sensível (plano, suspender, trocar e-mail,
@@ -116,7 +117,7 @@ export default function FichaAssinante({ id, onAviso, onMudou }) {
       <NcSection title={nome}>
         <div className="nc-chips">
           <NcTag tone={pro ? 'green' : 'gray'} dot>{pro ? 'Pro' : 'Grátis'}</NcTag>
-          {teste && <NcTag tone="purple">{`Em teste · faltam ${diasAte(f.trial_ends_at)} dia(s)`}</NcTag>}
+          {teste && <NcTag tone="purple">{`Em teste · faltam ${diasAte(f.trial_ends_at)} ${qtd(diasAte(f.trial_ends_at), 'dia', 'dias')}`}</NcTag>}
           {susp && <NcTag tone="coral">Suspensa</NcTag>}
           {sub.cancel_at_period_end && <NcTag tone="orange">Cancelamento agendado</NcTag>}
           {f.is_admin && <NcTag tone="blue">Admin do OrcaOne</NcTag>}

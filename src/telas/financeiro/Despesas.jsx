@@ -8,6 +8,7 @@ import { opColaboradores } from '../../app/opcoes.js';
 import { comNovo } from '../../neo/cadastroRapido.js';
 import { hojeBR, dataRelativa, cmpData, noMesAtual } from '../../dados/datas.js';
 import { opCategorias, contaPadrao, pode, PERM, SEM_PERMISSAO } from './regras.js';
+import { qtd } from '../../dados/texto.js';
 
 /* Despesas: gasto operacional com aprovação. Até o limite de
    Configurações → Financeiro, nasce aprovada; acima, espera.
@@ -58,7 +59,7 @@ const cfg = {
   ],
   ordenar: cmpData('data'),
   metricas: (t) => [
-    { label: 'Para aprovar', value: brlCurto(t.filter((d) => d.status === 'pendente').reduce((s, d) => s + d.valor, 0)), hint: `${t.filter((d) => d.status === 'pendente').length} pedido(s)`, tone: 'orange' },
+    { label: 'Para aprovar', value: brlCurto(t.filter((d) => d.status === 'pendente').reduce((s, d) => s + d.valor, 0)), hint: `${t.filter((d) => d.status === 'pendente').length} ${qtd(t.filter((d) => d.status === 'pendente').length, 'pedido', 'pedidos')}`, tone: 'orange' },
     { label: 'Aprovadas no mês', value: brlCurto(t.filter((d) => d.status === 'aprovada' && noMesAtual(d.data)).reduce((s, d) => s + d.valor, 0)), hint: 'viraram conta a pagar', tone: 'green' },
     { label: 'Não aprovadas', value: t.filter((d) => d.status === 'reprovada').length, hint: 'no histórico', tone: 'gray' },
     { label: 'Limite automático', value: brlCurto(limite()), hint: 'Configurações → Financeiro', tone: 'blue' },

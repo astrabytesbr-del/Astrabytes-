@@ -8,6 +8,7 @@ import { useConsultaOO, reais, invalidarOO } from '../../integracoes/orcaoneAdmi
 import UsoPorPlano from './UsoPorPlano.jsx';
 import { carregarCrescimentoBase, carregarCrescimentoPeriodo } from './CrescimentoDados.js';
 import { EstadoOrcaone } from './Estado.jsx';
+import { qtd } from '../../dados/texto.js';
 
 /* Crescimento do OrcaOne: quantas contas chegam, até onde vão no
    funil de ativação, quantas continuam usando mês a mês e de que
@@ -74,7 +75,7 @@ function VisaoGeral({ b, per, dias }) {
             <>
               <NcKv label="Orçamentos criados">{fmt(v.criados)}</NcKv>
               <NcKv label="Enviados ao cliente">{fmt(v.enviados)} <small>({pct(v.enviados, v.criados)}% dos criados)</small></NcKv>
-              <NcKv label="Aprovados">{fmt(v.aprovados)} <small>({v.taxa}% dos enviados · {fmt(v.recusados)} recusado(s))</small></NcKv>
+              <NcKv label="Aprovados">{fmt(v.aprovados)} <small>({v.taxa}% dos enviados · {fmt(v.recusados)} {qtd(fmt(v.recusados), 'recusado', 'recusados')})</small></NcKv>
               <NcKv label="Pagos">{fmt(v.pagos)}</NcKv>
               <NcKv label="Valor aprovado">{reais(v.valorAprovado)} <small>({reais(v.valorPago)} já pago)</small></NcKv>
             </>
@@ -141,7 +142,7 @@ function Funil({ b, per, dias }) {
                   <NcRow key={rot} statica>
                     <span className="nc-row-main">
                       <strong>{rot}</strong>
-                      <small>{fmt(n)} de {fmt(h.total)} conta(s) · {pct(n, h.total)}%</small>
+                      <small>{fmt(n)} de {fmt(h.total)} {qtd(fmt(h.total), 'conta', 'contas')} · {pct(n, h.total)}%</small>
                       <NcProgress value={pct(n, h.total)} tone={pct(n, h.total) >= 50 ? 'green' : 'orange'} />
                     </span>
                   </NcRow>
@@ -216,7 +217,7 @@ function Ramos({ b }) {
           <>
             <NcMetrics>
               <NcMetric label="Ramos diferentes" value={informados.length} hint="declarados no cadastro" tone="blue" />
-              <NcMetric label="Maior ramo" value={maior ? maior.ramo : '—'} hint={maior ? `${fmt(maior.contas)} conta(s) · ${pct(maior.contas, total)}%` : ''} tone="purple" />
+              <NcMetric label="Maior ramo" value={maior ? maior.ramo : '—'} hint={maior ? `${fmt(maior.contas)} ${qtd(fmt(maior.contas), 'conta', 'contas')} · ${pct(maior.contas, total)}%` : ''} tone="purple" />
               <NcMetric label="Sem ramo informado" value={fmt(sem?.contas || 0)} hint={`${pct(sem?.contas || 0, total)}% das contas`} tone={sem?.contas ? 'orange' : 'green'} />
             </NcMetrics>
             <NcSection title="Quem usa o OrcaOne">
@@ -229,7 +230,7 @@ function Ramos({ b }) {
                       <NcRow key={r.id} statica>
                         <span className="nc-row-main">
                           <strong>{r.ramo}</strong>
-                          <small>{fmt(r.contas)} conta(s) · {fmt(r.ativos)} ativa(s) em 30 dias ({uso}%)</small>
+                          <small>{fmt(r.contas)} {qtd(fmt(r.contas), 'conta', 'contas')} · {fmt(r.ativos)} {qtd(fmt(r.ativos), 'ativa', 'ativas')} em 30 dias ({uso}%)</small>
                           <NcProgress value={uso} tone={fraco ? 'orange' : 'green'} />
                         </span>
                         {fraco && <span className="nc-row-side"><NcTag tone="orange">Pouco uso</NcTag></span>}
@@ -266,7 +267,7 @@ export default function CrescimentoOO({ nav, onIr, onAviso, canal }) {
           Icon={canal.Icon}
           tone={canal.tone}
           title="Crescimento do OrcaOne"
-          subtitle={total != null ? `${fmt(total)} conta(s) · ${fmt(ativos)} ativa(s) nos últimos 30 dias` : 'Ativação, retenção e quem usa o app'}
+          subtitle={total != null ? `${fmt(total)} ${qtd(fmt(total), 'conta', 'contas')} · ${fmt(ativos)} ${qtd(fmt(ativos), 'ativa', 'ativas')} nos últimos 30 dias` : 'Ativação, retenção e quem usa o app'}
         />
         <NcPanel
           toolbar={(
@@ -293,7 +294,7 @@ export default function CrescimentoOO({ nav, onIr, onAviso, canal }) {
       </NcStage>
       <NcDock
         nav={nav}
-        context={{ Icon: Sprout, title: total != null ? `${fmt(total)} conta(s) no OrcaOne` : 'Crescimento do OrcaOne', subtitle: ativos != null ? `${fmt(ativos)} ativa(s) em 30 dias` : 'lendo…' }}
+        context={{ Icon: Sprout, title: total != null ? `${fmt(total)} ${qtd(fmt(total), 'conta', 'contas')} no OrcaOne` : 'Crescimento do OrcaOne', subtitle: ativos != null ? `${fmt(ativos)} ${qtd(fmt(ativos), 'ativa', 'ativas')} em 30 dias` : 'lendo…' }}
         action={{
           Icon: RefreshCw, title: 'Atualizar', subtitle: 'Lê os números agora',
           onClick: () => (d.conexao === 'open'

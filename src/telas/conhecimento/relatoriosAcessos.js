@@ -4,6 +4,7 @@ import { euPosso } from '../sistema/Usuarios.jsx';
 import {
   L, duracaoLegivel, dataHora, idPorNome, pct, media, contarPor, barras, lerDataRelatorio,
 } from './relatoriosBase.js';
+import { qtd } from '../../dados/texto.js';
 
 /* =========================================================
    RELATÓRIOS DE ACESSOS E AUDITORIA — controle total
@@ -83,7 +84,7 @@ function linhaDoTempo() {
     add(s, s.quem, s.inicio, 'Entrou no sistema', { detalhe: [s.dispositivo, s.navegador, s.sistema].filter(Boolean).join(' · '), _p: 0 });
     add(s, s.quem, aberta(s) ? new Date().toISOString() : s.fim || s.ultimo_sinal || s.inicio, motivoDe(s), {
       tempo: durSessao(s), _p: 2,
-      detalhe: `ficou ${duracaoLegivel(durSessao(s))} · ${duracaoLegivel(Number(s.ocioso_ms) || 0)} parado · ${Number(s.telas) || 0} tela(s)`,
+      detalhe: `ficou ${duracaoLegivel(durSessao(s))} · ${duracaoLegivel(Number(s.ocioso_ms) || 0)} parado · ${Number(s.telas) || 0} ${qtd(Number(s.telas) || 0, 'tela', 'telas')}`,
     });
   });
 
@@ -169,7 +170,7 @@ export function relatoriosAcessos() {
       colunas: [{ rotulo: 'Quando', valor: (r) => dataHora(r.em) }, { rotulo: 'Quem', valor: 'quem' }, { rotulo: 'O quê', valor: 'oque' },
         { rotulo: 'Como', valor: 'como' }, { rotulo: 'Tempo', valor: (r) => (r.tempo != null ? duracaoLegivel(r.tempo) : '') }],
       resumo: (ls) => [
-        { rotulo: 'Entradas', valor: ls.filter((r) => r.oque === 'Entrou').length, dica: `${new Set(ls.map((r) => r.quem)).size} pessoa(s)` },
+        { rotulo: 'Entradas', valor: ls.filter((r) => r.oque === 'Entrou').length, dica: `${new Set(ls.map((r) => r.quem)).size} ${qtd(new Set(ls.map((r) => r.quem)).size, 'pessoa', 'pessoas')}` },
         { rotulo: 'Saíram pelo botão', valor: ls.filter((r) => r.oque === 'Saiu').length, dica: 'saída certinha' },
         { rotulo: 'Fecharam ou caíram', valor: ls.filter((r) => ['Fechou a aba', 'Caiu (sem sinal)'].includes(r.oque)).length, dica: 'sem clicar em Sair' },
         { rotulo: 'Pausas', valor: ls.filter((r) => r.oque === 'Ficou parado').length, dica: '5 min ou mais sem mexer' },
@@ -185,7 +186,7 @@ export function relatoriosAcessos() {
         { rotulo: 'Aparelho', valor: (s) => s.dispositivo || '' }, { rotulo: 'Navegador', valor: (s) => s.navegador || '' }, { rotulo: 'Sistema', valor: (s) => s.sistema || '' },
         { rotulo: 'Como terminou', valor: motivoDe }],
       resumo: (ls) => [
-        { rotulo: 'Sessões', valor: ls.length, dica: `${ls.filter(aberta).length} aberta(s) agora` },
+        { rotulo: 'Sessões', valor: ls.length, dica: `${ls.filter(aberta).length} ${qtd(ls.filter(aberta).length, 'aberta', 'abertas')} agora` },
         { rotulo: 'Duração média', valor: duracaoLegivel(media(ls.map(durSessao).filter((x) => x != null))), dica: 'por sessão' },
         { rotulo: 'Tempo parado', valor: pct(ls.reduce((s, x) => s + (Number(x.ocioso_ms) || 0), 0), ls.reduce((s, x) => s + (durSessao(x) || 0), 0)), dica: 'do tempo conectado' },
         { rotulo: 'Caíram sem sair', valor: ls.filter((s) => s.motivo_fim === 'sem sinal').length, dica: 'navegador morreu' },
@@ -239,7 +240,7 @@ export function relatoriosAcessos() {
         { rotulo: 'Telas usadas', valor: ls.length, dica: 'diferentes' },
         { rotulo: 'Aberturas', valor: ls.reduce((s, x) => s + x.aberturas, 0), dica: 'no período' },
         { rotulo: 'Tempo nas telas', valor: duracaoLegivel(ls.reduce((s, x) => s + x._ms, 0)), dica: 'somando todas' },
-        { rotulo: 'Mais usada', valor: ls[0]?.tela || '—', dica: ls[0] ? `${ls[0].aberturas} abertura(s)` : '' },
+        { rotulo: 'Mais usada', valor: ls[0]?.tela || '—', dica: ls[0] ? `${ls[0].aberturas} ${qtd(ls[0].aberturas, 'abertura', 'aberturas')}` : '' },
       ],
       grafico: (ls) => barras('Aberturas por tela', ls.map((x) => ({ rotulo: x.tela, valor: x.aberturas }))) },
 
@@ -261,7 +262,7 @@ export function relatoriosAcessos() {
         return [
           { rotulo: 'Combinações', valor: ls.length, dica: 'aparelho + navegador' },
           { rotulo: 'No celular ou tablet', valor: pct(cel, tot), dica: 'das sessões' },
-          { rotulo: 'Navegador mais usado', valor: nav[0]?.rotulo || '—', dica: nav[0] ? `${nav[0].valor} sessão(ões)` : '' },
+          { rotulo: 'Navegador mais usado', valor: nav[0]?.rotulo || '—', dica: nav[0] ? `${nav[0].valor} ${qtd(nav[0].valor, 'sessão', 'sessões')}` : '' },
         ];
       },
       grafico: (ls) => barras('Sessões por aparelho e navegador', ls.map((x) => ({ rotulo: `${x.dispositivo} · ${x.navegador}`, valor: x.sessoes }))) },
@@ -295,7 +296,7 @@ export function relatoriosAcessos() {
         const porP = Object.entries(ls.reduce((m, r) => ({ ...m, [r.pessoa]: (m[r.pessoa] || 0) + r.total }), {})).sort((a, b) => b[1] - a[1]);
         return [
           { rotulo: 'Alterações', valor: ls.reduce((s, r) => s + r.total, 0), dica: 'no período' },
-          { rotulo: 'Quem mais mexeu', valor: porP[0]?.[0] || '—', dica: porP[0] ? `${porP[0][1]} alteração(ões)` : '' },
+          { rotulo: 'Quem mais mexeu', valor: porP[0]?.[0] || '—', dica: porP[0] ? `${porP[0][1]} ${qtd(porP[0][1], 'alteração', 'alterações')}` : '' },
           { rotulo: 'Remoções', valor: ls.reduce((s, r) => s + r.apagou, 0), dica: 'registros apagados' },
         ];
       },
@@ -307,7 +308,7 @@ export function relatoriosAcessos() {
         { rotulo: 'Formato', valor: (e) => e.meta?.formato || (e.acao === 'backup' ? 'Cópia de segurança' : e.acao === 'imprimiu' ? 'Impressão' : 'Planilha') },
         { rotulo: 'Filtros usados', valor: (e) => e.meta?.filtros || '' }],
       resumo: (ls) => [
-        { rotulo: 'Downloads', valor: ls.length, dica: `${new Set(ls.map((e) => e.quem)).size} pessoa(s)` },
+        { rotulo: 'Downloads', valor: ls.length, dica: `${new Set(ls.map((e) => e.quem)).size} ${qtd(new Set(ls.map((e) => e.quem)).size, 'pessoa', 'pessoas')}` },
         { rotulo: 'PDF', valor: ls.filter((e) => e.meta?.formato === 'PDF' || e.acao === 'imprimiu').length, dica: 'relatórios e impressões' },
         { rotulo: 'Planilhas', valor: ls.filter((e) => e.meta?.formato === 'CSV' || (!e.meta?.formato && e.acao === 'exportou')).length, dica: 'CSV' },
         { rotulo: 'Cópias de tudo', valor: ls.filter((e) => e.acao === 'backup').length, dica: 'cópia de segurança' },
@@ -333,7 +334,7 @@ export function relatoriosAcessos() {
       data: (r) => r.em, pessoa: (r) => idPorNome(r.quem), linhas: () => auditoria.filter((e) => e.categoria === 'leitura'),
       colunas: [{ rotulo: 'Quando', valor: (e) => dataHora(e.em) }, { rotulo: 'Quem', valor: 'quem' }, { rotulo: 'O quê', valor: (e) => LEITURA[e.acao] || 'Leitura' }, { rotulo: 'Detalhe', valor: 'texto' }],
       resumo: (ls) => [
-        { rotulo: 'Leituras', valor: ls.length, dica: `${new Set(ls.map((e) => e.quem)).size} pessoa(s)` },
+        { rotulo: 'Leituras', valor: ls.length, dica: `${new Set(ls.map((e) => e.quem)).size} ${qtd(new Set(ls.map((e) => e.quem)).size, 'pessoa', 'pessoas')}` },
         { rotulo: 'Avisos lidos', valor: ls.filter((e) => ['ler', 'ler_todas'].includes(e.acao)).length, dica: 'no sino' },
         { rotulo: 'Atendimentos espiados', valor: ls.filter((e) => e.acao === 'espiou').length, dica: 'sem assumir' },
       ],
@@ -345,7 +346,7 @@ export function relatoriosAcessos() {
         { rotulo: 'Ação', valor: 'acao' }, { rotulo: 'O quê', valor: 'texto' }, { rotulo: 'Tela', valor: (a) => telaDe(a.tela) },
         { rotulo: 'Tempo', valor: (a) => (a.duracao_ms ? duracaoLegivel(a.duracao_ms) : '') }, { rotulo: 'Onde', valor: (a) => ondeDe(a.colecao) }],
       resumo: (ls) => [
-        { rotulo: 'Eventos', valor: ls.length, dica: `${new Set(ls.map((e) => e.quem)).size} pessoa(s)` },
+        { rotulo: 'Eventos', valor: ls.length, dica: `${new Set(ls.map((e) => e.quem)).size} ${qtd(new Set(ls.map((e) => e.quem)).size, 'pessoa', 'pessoas')}` },
         { rotulo: 'Acessos', valor: ls.filter((e) => e.categoria === 'auth').length, dica: 'entradas, saídas, pausas' },
         { rotulo: 'Navegação', valor: ls.filter((e) => e.categoria === 'nav').length, dica: 'telas abertas e fechadas' },
         { rotulo: 'Mudanças', valor: ls.filter((e) => e.categoria === 'dados').length, dica: 'dados alterados' },

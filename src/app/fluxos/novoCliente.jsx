@@ -14,6 +14,7 @@ import { euPosso } from '../../telas/sistema/Usuarios.jsx';
 import { pode as podeFin, PERM, contaPadrao, lancarComParcelas } from '../../telas/financeiro/regras.js';
 import { garantirModelos, criarDoModelo, linhas } from '../../telas/projetos/comum.js';
 import { valorDe, reais, dividir, erroData, antesDe } from './comum.js';
+import { qtd } from '../../dados/texto.js';
 
 /* =========================================================
    NOVO CLIENTE GUIADO — cliente, contrato, cobrança e implantação
@@ -294,7 +295,7 @@ export const fluxoNovoCliente = {
     }
     registrar({
       categoria: 'dados', acao: 'fluxo', colecao: 'clientes',
-      texto: `cadastrou ${cliente.nome} pelo fluxo guiado${r.contrato ? ` (${r.contrato.codigo}` : ''}${r.assinatura ? ', assinatura' : ''}${r.parcelas.length ? `, ${r.parcelas.length} parcela(s)` : ''}${r.projeto ? `, projeto ${r.projeto.codigo}` : ''}${r.contrato ? ')' : ''}`,
+      texto: `cadastrou ${cliente.nome} pelo fluxo guiado${r.contrato ? ` (${r.contrato.codigo}` : ''}${r.assinatura ? ', assinatura' : ''}${r.parcelas.length ? `, ${r.parcelas.length} ${qtd(r.parcelas.length, 'parcela', 'parcelas')}` : ''}${r.projeto ? `, projeto ${r.projeto.codigo}` : ''}${r.contrato ? ')' : ''}`,
     });
     return r;
   },
@@ -307,7 +308,7 @@ export const fluxoNovoCliente = {
       ['Contato', `${r.cliente.contato} · ${r.cliente.email}`],
       r.contrato && ['Contrato', `${r.contrato.codigo} · ${r.contrato.tipo}`],
       r.assinatura && ['Assinatura', `${reais(r.assinatura.valor)} por mês · 1ª cobrança ${r.assinatura.proxima}`],
-      r.parcelas.length > 0 && ['A receber', `${r.parcelas.length} parcela(s) somando ${reais(valorDe(d.valor_total))} · 1º venc. ${d.vencimento_fechado}`],
+      r.parcelas.length > 0 && ['A receber', `${r.parcelas.length} ${qtd(r.parcelas.length, 'parcela', 'parcelas')} somando ${reais(valorDe(d.valor_total))} · 1º venc. ${d.vencimento_fechado}`],
       r.projeto && ['Projeto', `${r.projeto.codigo} · ${r.projeto.nome}`],
     ],
     links: [

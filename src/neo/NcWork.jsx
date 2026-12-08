@@ -5,6 +5,7 @@ import { infoCadastroRapido, abrirCadastroRapido } from './cadastroRapido.js';
 import { empilharCamada } from './camadas.js';
 import { useComposicao, useCamadaVoltar } from './composicao.jsx';
 import { useAparenciaOpcional } from './aparencia.jsx';
+import { NcMore } from './NcMore.jsx';
 import './work.css';
 
 /* =========================================================
@@ -54,10 +55,65 @@ export function NcScreenTitle({ Icon, tone = 'blue', title, subtitle, children }
 }
 
 /** Superfície de porcelana que abriga o conteúdo da tela. */
+/* Barra da tela com teto de altura (docs/regra-celular.md).
+   Abas, busca, ⋮ e espaçador ficam como filhos diretos; todo o
+   resto (etiquetas de estado, chips, seletores, botões) vai para
+   UMA linha, `.nc-toolbar-linha`. No desktop essa linha é
+   `display: contents` — nada muda. No celular ela vira uma faixa
+   que rola de lado, e a barra nunca passa de três linhas, por
+   mais filtros que a tela ponha. */
+const FIXOS_DA_BARRA = new Set([NcTabs, NcSearch, NcMore, NcSpacer]);
+function achatar(no, saida = []) {
+  React.Children.forEach(no, (filho) => {
+    if (filho === null || filho === undefined || typeof filho === 'boolean') return;
+    if (React.isValidElement(filho) && filho.type === React.Fragment) achatar(filho.props.children, saida);
+    else saida.push(filho);
+  });
+  return saida;
+}
+const TETO_BARRA_CELULAR = 152;   // 3 linhas: abas 38 + busca 44 + filtros 36 + respiros
+
+function NcPanelToolbar({ toolbar }) {
+  const ref = useRef(null);
+  const itens = achatar(toolbar);
+  const fixos = [];
+  const linha = [];
+  let abas = 0;
+  itens.forEach((item, i) => {
+    const el = React.isValidElement(item) ? React.cloneElement(item, { key: item.key ?? `b${i}` }) : item;
+    /* Só o PRIMEIRO grupo de abas fica fixo; um segundo (ex.: tipo de
+       item no Backlog) é filtro e vai para a linha que rola. */
+    const ehAbas = React.isValidElement(item) && item.type === NcTabs;
+    const fixo = React.isValidElement(item) && FIXOS_DA_BARRA.has(item.type) && !(ehAbas && abas > 0);
+    if (ehAbas) abas += 1;
+    (fixo ? fixos : linha).push(el);
+  });
+
+  /* Em desenvolvimento, avisa quem fizer uma barra passar do teto no celular. */
+  useEffect(() => {
+    if (!import.meta.env.DEV || !ref.current || typeof ResizeObserver === 'undefined') return undefined;
+    const obs = new ResizeObserver(() => {
+      const el = ref.current;
+      if (el?.closest('.app-shell.estreita') && el.offsetHeight > TETO_BARRA_CELULAR) {
+        console.warn(`[regra-celular] barra da tela com ${el.offsetHeight}px (teto ${TETO_BARRA_CELULAR}px).`, el);
+      }
+    });
+    obs.observe(ref.current);
+    return () => obs.disconnect();
+  }, []);
+
+  return (
+    <div className="nc-panel-toolbar" ref={ref}>
+      {fixos}
+      {linha.length > 0 && <div className="nc-toolbar-linha">{linha}</div>}
+    </div>
+  );
+}
+
 export function NcPanel({ toolbar, children, flush = false }) {
   return (
     <div className="nc-panel">
-      {toolbar && <div className="nc-panel-toolbar">{toolbar}</div>}
+      {toolbar && <NcPanelToolbar toolbar={toolbar} />}
       <div className={flush ? 'nc-panel-body flush' : 'nc-panel-body'}>{children}</div>
     </div>
   );

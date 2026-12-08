@@ -325,6 +325,11 @@ export const store = {
     try { localStorage.setItem(CHAVE_LOCAL, JSON.stringify(estado)); } catch { /* segue */ }
   },
 
+  /** Org do login (modo remoto) — pasta dos arquivos no Storage. */
+  org() {
+    return orgId;
+  },
+
   /** Onde os dados moram agora — mostrado em Configurações. */
   modo() {
     return remoto() ? 'remoto' : 'local';

@@ -13,6 +13,7 @@ import {
 } from '../../integracoes/orcaoneAdmin.js';
 import Margem from './Margem.jsx';
 import { EstadoOrcaone } from './Estado.jsx';
+import { qtd } from '../../dados/texto.js';
 
 /* Receita e pagamentos do OrcaOne.
    • Visão geral: o MRR medido pelas faturas pagas (ou a estimativa,
@@ -124,7 +125,7 @@ export default function ReceitaOrcaone({ nav, onIr, onAviso, canal }) {
   const titulo = aba === 'geral'
     ? (r ? `${r.medido ? 'Medida pelas faturas pagas' : 'Estimativa — ainda sem faturas registradas'} · ${brlCurto(r.mrr)} por mês` : 'Assinaturas, receita mensal e cobranças')
     : aba === 'assinaturas'
-      ? (assin.valor ? `${lista.length}${assin.valor.cheio ? '+' : ''} assinatura(s) em "${FILTROS.find((f) => f.id === filtro).label}"` : 'Lista ao vivo do OrcaOne')
+      ? (assin.valor ? `${lista.length}${assin.valor.cheio ? '+' : ''} ${qtd(assin.valor.cheio ? '+' : '', 'assinatura', 'assinaturas')} em "${FILTROS.find((f) => f.id === filtro).label}"` : 'Lista ao vivo do OrcaOne')
       : aba === 'margem'
         ? 'Quanto cada plano traz e quanto custa — só números por plano'
         : 'Conferência dos recebimentos e volume dos assinantes';
@@ -298,11 +299,11 @@ function Pagamentos({ p }) {
             <NcKv label="Resultado">
               {s.ok
                 ? <NcTag tone="green" dot>Tudo certo — {s.checks?.length || 0} verificações</NcTag>
-                : <NcTag tone="coral" dot>{falhas.length} problema(s) em {s.checks?.length || 0} verificações</NcTag>}
+                : <NcTag tone="coral" dot>{falhas.length} {qtd(falhas.length, 'problema', 'problemas')} em {s.checks?.length || 0} verificações</NcTag>}
             </NcKv>
             <NcKv label="Conferido em">{dataHoraBR(s.checkedAt)}</NcKv>
-            {(s.anomalies || []).length > 0 && <NcKv label="Parcelas sem cobrança">{s.anomalies.length} parcela(s) aberta(s) que não aparecem em "A receber"</NcKv>}
-            {(s.duplicateClients || []).length > 0 && <NcKv label="Clientes duplicados">{s.duplicateClients.length} grupo(s) com o mesmo contato</NcKv>}
+            {(s.anomalies || []).length > 0 && <NcKv label="Parcelas sem cobrança">{s.anomalies.length} {qtd(s.anomalies.length, 'parcela aberta', 'parcelas abertas')} que não aparecem em "A receber"</NcKv>}
+            {(s.duplicateClients || []).length > 0 && <NcKv label="Clientes duplicados">{s.duplicateClients.length} {qtd(s.duplicateClients.length, 'grupo', 'grupos')} com o mesmo contato</NcKv>}
             {falhas.length > 0 && (
               <NcList>
                 {falhas.map((c) => (

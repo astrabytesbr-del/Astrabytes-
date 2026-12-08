@@ -8,6 +8,7 @@ import { quando } from '../../dados/datas.js';
 import { ESTADOS_RELEASE } from './Releases.jsx';
 import { ESTADOS_ROADMAP } from './Roadmap.jsx';
 import { pegar } from './comum.js';
+import { qtd } from '../../dados/texto.js';
 
 /* Rastreabilidade: a cadeia Roadmap → Sprint → Release, por
    versão. Responde "o que prometemos, onde está sendo feito e
@@ -51,7 +52,7 @@ export default function Rastreabilidade({ nav, onIr, canal }) {
               <NcKv label="Módulos no roadmap">{lista(itens.filter((i) => i.tipo === 'modulo'))}</NcKv>
               <NcKv label="Correções no roadmap">{lista(itens.filter((i) => i.tipo === 'bug'))}</NcKv>
               <NcKv label="Sprints">{sps.length ? sps.map((s) => s.nome).join(' · ') : 'nenhuma sprint ainda'}</NcKv>
-              <NcKv label="Entregue">{feitas} de {ts.length} tarefas concluídas · {pct}% · {ts.filter((t) => !ehBug(t)).length} novidade(s) e {ts.filter(ehBug).length} correção(ões)</NcKv>
+              <NcKv label="Entregue">{feitas} de {ts.length} tarefas concluídas · {pct}% · {ts.filter((t) => !ehBug(t)).length} {qtd(ts.filter((t) => !ehBug(t)).length, 'novidade', 'novidades')} e {ts.filter(ehBug).length} {qtd(ts.filter(ehBug).length, 'correção', 'correções')}</NcKv>
               <NcProgress value={pct} tone={pct === 100 ? 'green' : 'blue'} />
               {ts.length > 0 && (
                 <NcList>

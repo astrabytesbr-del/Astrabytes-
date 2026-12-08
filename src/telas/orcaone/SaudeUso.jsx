@@ -4,6 +4,7 @@ import { NcMetrics, NcMetric, NcSection, NcList, NcRow, NcTag, NcEmpty, NcNote, 
 import { rpcOO, tabelaOO, erroOO, dataBR } from '../../integracoes/orcaoneAdmin.js';
 import { EstadoOrcaone } from './Estado.jsx';
 import { useLeituraOO } from './SegurancaDados.js';
+import { qtd } from '../../dados/texto.js';
 
 /* Uso do sistema OrcaOne — só leitura (referência: SystemTab.tsx
    e PerformanceTestDashboard.tsx do painel admin). Rodar teste de
@@ -95,7 +96,7 @@ function Arquivos({ s }) {
               return (
                 <NcRow key={b.id} statica>
                   <span className="nc-row-lead">{b.public ? <Globe strokeWidth={1.8} aria-hidden="true" className="nc-icon orange" /> : <Lock strokeWidth={1.8} aria-hidden="true" className="nc-icon green" />}</span>
-                  <span className="nc-row-main"><strong>{b.name}</strong><small>{num(f.file_count || 0)} arquivo(s) · {bytes(f.total_size || 0)} · criada em {dataBR(b.created_at)}</small></span>
+                  <span className="nc-row-main"><strong>{b.name}</strong><small>{num(f.file_count || 0)} {qtd(num(f.file_count || 0), 'arquivo', 'arquivos')} · {bytes(f.total_size || 0)} · criada em {dataBR(b.created_at)}</small></span>
                   <span className="nc-row-side"><NcTag tone={b.public ? 'orange' : 'green'}>{b.public ? 'Pública' : 'Privada'}</NcTag></span>
                 </NcRow>
               );

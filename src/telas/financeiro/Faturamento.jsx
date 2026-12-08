@@ -7,6 +7,7 @@ import { opClientes } from '../../app/opcoes.js';
 import { hojeBR, dataRelativa, quando, diasAte, cmpData, noMesAtual } from '../../dados/datas.js';
 import { lerDecimal } from '../../neo/mascaras.js';
 import { pode, PERM, SEM_PERMISSAO, baixar, contaPadrao } from './regras.js';
+import { qtd } from '../../dados/texto.js';
 
 /* Faturamento: rascunho → emitida → paga (ou cancelada).
    Fatura não se apaga — cancela, e o histórico fica. Pagar
@@ -72,7 +73,7 @@ const cfg = {
   chips: [{ id: 'vencidas', label: 'Vencidas', filtro: vencida }],
   ordenar: cmpData('vencimento', false),
   metricas: (t) => [
-    { label: 'A receber', value: brlCurto(t.filter((f) => f.status === 'emitida').reduce((s, f) => s + f.valor, 0)), hint: `${t.filter((f) => f.status === 'emitida').length} emitida(s)`, tone: 'blue' },
+    { label: 'A receber', value: brlCurto(t.filter((f) => f.status === 'emitida').reduce((s, f) => s + f.valor, 0)), hint: `${t.filter((f) => f.status === 'emitida').length} ${qtd(t.filter((f) => f.status === 'emitida').length, 'emitida', 'emitidas')}`, tone: 'blue' },
     { label: 'Vencidas', value: t.filter(vencida).length, hint: brlCurto(t.filter(vencida).reduce((s, f) => s + f.valor, 0)), tone: t.some(vencida) ? 'coral' : 'green' },
     { label: 'Pago no mês', value: brlCurto(t.filter((f) => f.status === 'paga' && noMesAtual(f.pago_em || f.vencimento)).reduce((s, f) => s + f.valor, 0)), hint: 'já no caixa', tone: 'green' },
     { label: 'Rascunhos', value: t.filter((f) => f.status === 'rascunho').length, hint: 'falta emitir', tone: 'gray' },

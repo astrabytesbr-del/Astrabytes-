@@ -22,6 +22,7 @@ import { registrar } from '../dados/store.js';
 import { euPosso } from './sistema/Usuarios.jsx';
 import GerarRelatorio from './conhecimento/GerarRelatorio.jsx';
 import { catalogoRelatorios, tamanhoDoRelatorio, PERIODOS, intervaloDoPeriodo, dentroDoPeriodo } from './conhecimento/relatoriosCentral.js';
+import { qtd } from '../dados/texto.js';
 
 /* Relatórios: a Central (o catálogo de relatórios para gerar,
    filtrar por período e pessoa, e baixar em planilha ou PDF) e
@@ -291,7 +292,7 @@ export default function Relatorios({ nav, onVoltar, onAviso, onIr, canal, param 
                       <span className="nc-row-lead"><FileSpreadsheet strokeWidth={1.8} aria-hidden="true" className="nc-icon lime" /></span>
                       <span className="nc-row-main">
                         <strong>{r.nome}</strong>
-                        <small>{r.desc} · {r.carregar ? 'ao vivo' : `${tamanhoSeguro(r)} registro(s)`}{r.data || r.carregar ? ' · filtra por período' : ''}{r.pessoa ? ' · por pessoa' : ''}{r.extra ? ` · ${r.extra.label.replace(/\?$/, '').toLowerCase()}` : ''}</small>
+                        <small>{r.desc} · {r.carregar ? 'ao vivo' : `${tamanhoSeguro(r)} ${qtd(tamanhoSeguro(r), 'registro', 'registros')}`}{r.data || r.carregar ? ' · filtra por período' : ''}{r.pessoa ? ' · por pessoa' : ''}{r.extra ? ` · ${r.extra.label.replace(/\?$/, '').toLowerCase()}` : ''}</small>
                       </span>
                     </NcRow>
                   ))}
@@ -314,7 +315,7 @@ export default function Relatorios({ nav, onVoltar, onAviso, onIr, canal, param 
               </div>
               <NcSection title="Engenharia">
                 <NcKv label="Pontos no quadro">{pontosTotal} pontos em {tarefas.length} tarefas</NcKv>
-                <NcKv label="Ritmo médio das sprints">{velocidade} pontos por sprint ({sprintsFeitas.length} concluída(s))</NcKv>
+                <NcKv label="Ritmo médio das sprints">{velocidade} pontos por sprint ({sprintsFeitas.length} {qtd(sprintsFeitas.length, 'concluída', 'concluídas')})</NcKv>
                 <NcKv label="Deploys">{deploys.length} no histórico · {taxaDeploy}% no ar sem problema</NcKv>
                 <NcKv label="Execuções de CI/CD">{pipelines.length} no histórico · {ciOk} com sucesso</NcKv>
               </NcSection>
@@ -437,7 +438,7 @@ export default function Relatorios({ nav, onVoltar, onAviso, onIr, canal, param 
         context={aba === 'central'
           ? (verCasas
             ? { Icon: ChartLine, title: `${catalogo.length} relatórios prontos`, subtitle: setor === CASA_ORCAONE ? `${casasVisiveis.length} assuntos do OrcaOne · escolha um` : `${casasVisiveis.length} setores · escolha um para ver os relatórios` }
-            : { Icon: ChartLine, title: termo ? `${achados.length} encontrado(s)` : `${rotuloSetor} — ${achados.length} relatório(s)`, subtitle: termo ? 'em todos os setores' : 'escolha um para filtrar por período e baixar' })
+            : { Icon: ChartLine, title: termo ? `${achados.length} ${qtd(achados.length, 'encontrado', 'encontrados')}` : `${rotuloSetor} — ${achados.length} relatório(s)`, subtitle: termo ? 'em todos os setores' : 'escolha um para filtrar por período e baixar' })
           : { Icon: ChartLine, title: 'Dados atualizados', subtitle: `gerado às ${geradoAs} · ${ABAS.find((a) => a.id === aba).label}` }}
         action={aba === 'central'
           ? { Icon: FileSpreadsheet, title: 'Gerar relatório', subtitle: (catalogo.find((r) => r.chave === ultimo) || achados[0] || catalogo[0])?.nome || 'nenhum relatório', onClick: exportar }

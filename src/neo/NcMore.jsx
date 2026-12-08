@@ -31,6 +31,15 @@ import './campos.css';
      acima              o menu abre para CIMA (gatilho no pé da tela,
                         como o compositor) e alinhado à esquerda
      grande             gatilho do tamanho dos botões do compositor */
+/* "Ações de a conversa" → "Ações da conversa": o rótulo vem com o
+   artigo ("a conversa", "os e-mails marcados"), e a preposição se
+   contrai com ele. Sem artigo, fica "de". */
+const contrairDe = (rotulo) => {
+  const t = String(rotulo || '').trim();
+  const m = /^(a|as|o|os)\s+(.*)$/i.exec(t);
+  return m ? `d${m[1].toLowerCase()} ${m[2]}` : `de ${t}`;
+};
+
 export function NcMore({ rotulo, acoes, Icone = EllipsisVertical, nomeBotao, acima = false, grande = false }) {
   const [aberto, setAberto] = useState(false);
   const [virar, setVirar] = useState(false);   // sem espaço embaixo: abre para cima
@@ -86,7 +95,7 @@ export function NcMore({ rotulo, acoes, Icone = EllipsisVertical, nomeBotao, aci
         ref={botao}
         type="button"
         className={grande ? 'nc-btn icon quiet' : 'nc-btn icon sm quiet'}
-        aria-label={nomeBotao || `Mais ações de ${rotulo}`}
+        aria-label={nomeBotao || `Mais ações ${contrairDe(rotulo)}`}
         aria-expanded={aberto}
         aria-haspopup="menu"
         /* No compositor (grande) o toque não tira o foco do campo: com o
@@ -99,8 +108,8 @@ export function NcMore({ rotulo, acoes, Icone = EllipsisVertical, nomeBotao, aci
       </button>
 
       {aberto && (
-        <div className="nc-more-menu" role="menu" ref={menu} aria-label={`Ações de ${rotulo}`} style={teto ? { maxHeight: teto, overflowY: 'auto' } : undefined}>
-          <span className="nc-more-titulo">{rotulo}</span>
+        <div className="nc-more-menu" role="menu" ref={menu} aria-label={`Ações ${contrairDe(rotulo)}`} style={teto ? { maxHeight: teto, overflowY: 'auto' } : undefined}>
+          <span className="nc-more-titulo">Ações {contrairDe(rotulo)}</span>
           {visiveis.map((a) => (
             <button
               key={a.id}

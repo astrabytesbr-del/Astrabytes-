@@ -240,10 +240,12 @@ export function criarPush({ E, salvar, log, env = process.env }) {
     const url = String(env.MAILBRIDGE_URL || '').replace(/\/$/, '');
     if (!url) return;
     const tok = env.MAILBRIDGE_TOKEN || '';
+    // Segredo da rede interna: o email-bridge com EXIGIR_SESSAO=true deixa a ponte entrar sem sessão de usuário.
+    const interno = env.PONTE_INTERNA_TOKEN || '';
     let primeira = !E.emailsAvisados.length;
     async function verCaixa() {
       try {
-        const r = await fetch(`${url}/messages?box=INBOX`, { headers: { 'x-bridge-token': tok } });
+        const r = await fetch(`${url}/messages?box=INBOX`, { headers: { 'x-bridge-token': tok, ...(interno ? { 'x-ponte-interna': interno } : {}) } });
         if (!r.ok) return;
         const j = await r.json();
         const lista = Array.isArray(j) ? j : (j.messages || []);
@@ -259,7 +261,7 @@ export function criarPush({ E, salvar, log, env = process.env }) {
     }
     async function ouvir() {
       try {
-        const r = await fetch(`${url}/events?token=${encodeURIComponent(tok)}`);
+        const r = await fetch(`${url}/events?token=${encodeURIComponent(tok)}${interno ? `&interna=${encodeURIComponent(interno)}` : ''}`);
         if (!r.ok || !r.body) throw new Error(`SSE ${r.status}`);
         log('push: ouvindo o email-bridge');
         await verCaixa();

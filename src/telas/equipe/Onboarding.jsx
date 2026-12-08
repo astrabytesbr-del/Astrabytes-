@@ -6,6 +6,7 @@ import { NcCheckbox } from '../../neo/NcFields.jsx';
 import { store, nomeColaborador, iniciaisDe, CURRENT_USER } from '../../dados/store.js';
 import { opColaboradores, opCadastro } from '../../app/opcoes.js';
 import { hojeBR, quando, cmpData } from '../../dados/datas.js';
+import { qtd } from '../../dados/texto.js';
 
 /* Entrada e saída (OnboardingView do RainByte): uma lista de
    passos que se marca. O progresso é a conta dos passos
@@ -43,7 +44,7 @@ const cfg = {
   colecao: 'onboardings',
   depende: ['colaboradores', 'cadastros'],
   nomePlural: 'processos',
-  objetivo: (t) => `${t.filter((o) => pct(o) < 100).length} processo(s) em andamento`,
+  objetivo: (t) => `${t.filter((o) => pct(o) < 100).length} ${qtd(t.filter((o) => pct(o) < 100).length, 'processo', 'processos')} em andamento`,
   metricas: (t) => [
     { label: 'Em andamento', value: t.filter((o) => pct(o) < 100).length, hint: 'processos abertos', tone: 'blue' },
     { label: 'Chegando', value: t.filter((o) => o.tipo === 'entrada' && pct(o) < 100).length, hint: 'entradas', tone: 'skyblue' },
@@ -123,7 +124,7 @@ const cfg = {
   },
   apagar: { rotulo: 'Excluir', titulo: (o) => `Excluir o processo de ${o.pessoa}?`, confirmar: 'Sim, excluir', manter: 'Não, manter', aviso: 'Processo excluído.' },
   dock: {
-    contexto: (v, sel) => (sel ? { title: `${sel.pessoa} — ${pct(sel)}%`, subtitle: `${sel.checklist.filter((c) => !c.ok).length} passo(s) faltando` } : { title: `${v.length} processos`, subtitle: 'entradas e saídas' }),
+    contexto: (v, sel) => (sel ? { title: `${sel.pessoa} — ${pct(sel)}%`, subtitle: `${sel.checklist.filter((c) => !c.ok).length} ${qtd(sel.checklist.filter((c) => !c.ok).length, 'passo', 'passos')} faltando` } : { title: `${v.length} processos`, subtitle: 'entradas e saídas' }),
     acao: { Icon: DoorOpen, title: 'Novo processo', subtitle: 'Chegada ou saída de alguém' },
   },
 };

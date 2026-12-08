@@ -5,6 +5,7 @@ import { possoVerAcessos } from './relatoriosAcessos.js';
 import {
   L, duracaoLegivel, dataHora, pct, media, contarPor, barras, lerDataRelatorio, dentroDoPeriodo,
 } from './relatoriosBase.js';
+import { qtd } from '../../dados/texto.js';
 
 /* =========================================================
    RELATÓRIOS DO TIME — chat, comunicados, avisos, reuniões,
@@ -129,7 +130,7 @@ export function relatoriosEquipe() {
         { rotulo: 'Quem leu', valor: (c) => (c.lido_por || []).map(nomeColaborador).join(', ') },
         { rotulo: 'Ainda não leu', valor: (c) => ativos.filter((p) => !(c.lido_por || []).includes(p.id) && p.id !== c.autor_id).map((p) => p.nome).join(', ') }],
       resumo: (ls) => [
-        { rotulo: 'Comunicados', valor: ls.length, dica: `${ls.filter((c) => c.fixado).length} fixado(s)` },
+        { rotulo: 'Comunicados', valor: ls.length, dica: `${ls.filter((c) => c.fixado).length} ${qtd(ls.filter((c) => c.fixado).length, 'fixado', 'fixados')}` },
         { rotulo: 'Leitura média', valor: pct(ls.reduce((s, c) => s + (c.lido_por || []).length, 0), ls.length * Math.max(ativos.length, 1)), dica: 'da equipe ativa' },
         { rotulo: 'Ninguém leu', valor: ls.filter((c) => !(c.lido_por || []).length).length, dica: 'comunicados sem leitura' },
       ],
@@ -208,7 +209,7 @@ export function relatoriosEquipe() {
         { rotulo: 'Responsável', valor: (t) => nomeColaborador(t.responsavel_id) }, { rotulo: 'Urgência', valor: (t) => ({ alta: 'Alta', media: 'Média', baixa: 'Baixa' }[t.prioridade] || '') },
         { rotulo: 'Prazo', valor: 'prazo' }, { rotulo: 'Dias de atraso', valor: 'atraso' }, { rotulo: 'Etapa', valor: (t) => store.get('colunas', t.coluna_id)?.nome || t.coluna_id }],
       resumo: (ls) => [
-        { rotulo: 'Atrasadas', valor: ls.length, dica: `${new Set(ls.map((t) => t.responsavel_id)).size} pessoa(s)` },
+        { rotulo: 'Atrasadas', valor: ls.length, dica: `${new Set(ls.map((t) => t.responsavel_id)).size} ${qtd(new Set(ls.map((t) => t.responsavel_id)).size, 'pessoa', 'pessoas')}` },
         { rotulo: 'Atraso médio', valor: `${Math.round(media(ls.map((t) => t.atraso)) || 0)} dias`, dica: 'desde o prazo' },
         { rotulo: 'Mais atrasada', valor: ls[0] ? `${ls[0].atraso} dias` : '—', dica: ls[0]?.codigo || '' },
         { rotulo: 'Urgentes', valor: ls.filter((t) => t.prioridade === 'alta').length, dica: 'prioridade alta' },
@@ -234,7 +235,7 @@ export function relatoriosEquipe() {
           { rotulo: 'Concluídas', valor: feitas, dica: 'no período' },
           { rotulo: 'No prazo', valor: pct(ls.reduce((s, x) => s + x.noPrazo, 0), feitas), dica: 'entregues até o prazo' },
           { rotulo: 'Pontos entregues', valor: ls.reduce((s, x) => s + x.pontos, 0), dica: 'esforço estimado' },
-          { rotulo: 'Quem mais entregou', valor: ls[0]?.pessoa || '—', dica: ls[0] ? `${ls[0].feitas} tarefa(s)` : '' },
+          { rotulo: 'Quem mais entregou', valor: ls[0]?.pessoa || '—', dica: ls[0] ? `${ls[0].feitas} ${qtd(ls[0].feitas, 'tarefa', 'tarefas')}` : '' },
         ];
       },
       grafico: (ls) => barras('Tarefas concluídas por pessoa', ls.map((x) => ({ rotulo: x.pessoa, valor: x.feitas }))) },
@@ -275,7 +276,7 @@ export function relatoriosEquipe() {
       resumo: (ls) => {
         const metas = Object.values(ls.reduce((m, r) => ({ ...m, [r.meta_id]: r.geral }), {}));
         return [
-          { rotulo: 'Metas', valor: metas.length, dica: `${ls.length} resultado(s)-chave` },
+          { rotulo: 'Metas', valor: metas.length, dica: `${ls.length} ${qtd(ls.length, 'resultado', 'resultados')}-chave` },
           { rotulo: 'Progresso médio', valor: `${Math.round(media(metas) || 0)}%`, dica: 'das metas' },
           { rotulo: 'Resultados batidos', valor: ls.filter((r) => r.prog >= 100).length, dica: 'chegaram ao alvo' },
           { rotulo: 'Em risco', valor: ls.filter((r) => r.prog < 50).length, dica: 'abaixo da metade' },

@@ -2,6 +2,7 @@ import { store, registrar, CURRENT_USER } from '../../dados/store.js';
 import { opCadastro } from '../../app/opcoes.js';
 import { comNovo } from '../../neo/cadastroRapido.js';
 import { hojeBR, lerBR, paraBR } from '../../dados/datas.js';
+import { qtd } from '../../dados/texto.js';
 
 /* =========================================================
    REGRAS DO FINANCEIRO — o "services.js" do hub, em um lugar
@@ -313,6 +314,6 @@ export function aplicarOfx(analise, conta) {
     });
     criados += 1;
   });
-  registrar({ categoria: 'dados', acao: 'conciliou', colecao: 'lancamentos', texto: `conciliou um extrato: ${conciliados} lançamento(s) batido(s), ${criados} criado(s)` });
+  registrar({ categoria: 'dados', acao: 'conciliou', colecao: 'lancamentos', texto: `conciliou um extrato: ${conciliados} ${qtd(conciliados, 'lançamento batido', 'lançamentos batidos')}, ${criados} ${qtd(criados, 'criado', 'criados')}` });
   return { conciliados, criados };
 }

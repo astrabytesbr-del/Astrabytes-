@@ -286,7 +286,7 @@ export function enviarWhatsapp(chamado, texto, citar = null, extra = {}) {
   if (!evolutionReady) return Promise.resolve(fala);
   if (!tel) { store.update('falas', fala.id, { envio: 'falhou', erro: 'sem telefone' }); return Promise.reject(new Error('Esse chamado não tem telefone. Vincule um cliente com telefone.')); }
   mudar({ fila: sendQueueSize() + 1 });
-  return sendText(tel, texto, paraCitar(citar, chamado))
+  return sendText(tel, texto, paraCitar(citar, chamado), fala.id)
     .then((r) => { store.update('falas', fala.id, saiuComId(r)); return fala; })
     .catch((e) => { store.update('falas', fala.id, { envio: 'falhou', erro: e.message }); throw e; })
     .finally(() => mudar({ fila: sendQueueSize() }));
@@ -318,7 +318,7 @@ export async function encaminharWhatsapp(fala, destino) {
     const mediatype = mime.startsWith('image/') ? 'image' : mime.startsWith('video/') ? 'video' : 'document';
     const nova = store.insert('falas', { chamado_id: destino.id, de: 'nossa', autor: CURRENT_USER.colaborador_id, texto: fala.texto || '', anexos: [{ index: 0, nome: fala.midia.nome || `${fala.midia.tipo}`, tipo: mime, local: true }], hora: horaAgora(), em: Date.now(), envio: 'enviando', encaminhada: true });
     try {
-      const r = await sendMedia(tel, { mediatype, mimetype: mime, fileName: fala.midia.nome || `arquivo.${mime.split('/')[1] || 'bin'}`, caption: fala.texto || '', base64 });
+      const r = await sendMedia(tel, { mediatype, mimetype: mime, fileName: fala.midia.nome || `arquivo.${mime.split('/')[1] || 'bin'}`, caption: fala.texto || '', base64, idem: nova.id });
       store.update('falas', nova.id, saiuComId(r));
     } catch (e) { store.update('falas', nova.id, { envio: 'falhou', erro: e.message }); throw e; }
     return nova;
@@ -331,7 +331,7 @@ export async function encaminharWhatsapp(fala, destino) {
 export function reenviarWhatsapp(fala) {
   const ch = store.get('chamados', fala.chamado_id);
   store.update('falas', fala.id, { envio: 'enviando', erro: null });
-  return sendText(destinoWhatsapp(ch), fala.texto)
+  return sendText(destinoWhatsapp(ch), fala.texto, null, fala.id)
     .then((r) => store.update('falas', fala.id, saiuComId(r)))
     .catch((e) => { store.update('falas', fala.id, { envio: 'falhou', erro: e.message }); throw e; });
 }
@@ -351,7 +351,7 @@ export async function enviarArquivoWhatsapp(chamado, arquivo) {
   const mediatype = mime.startsWith('image/') ? 'image' : mime.startsWith('video/') ? 'video' : 'document';
   const fala = store.insert('falas', { chamado_id: chamado.id, de: 'nossa', autor: CURRENT_USER.colaborador_id, texto: '', anexos: [{ index: 0, nome: arquivo.name, tipo: arquivo.type, tamanho: arquivo.size, local: true }], hora: horaAgora(), em: Date.now(), envio: 'enviando' });
   try {
-    const r = await sendMedia(tel, { mediatype, mimetype: mime, fileName: arquivo.name, base64: await lerBase64(arquivo) });
+    const r = await sendMedia(tel, { mediatype, mimetype: mime, fileName: arquivo.name, base64: await lerBase64(arquivo), idem: fala.id });
     store.update('falas', fala.id, saiuComId(r));
   } catch (e) {
     store.update('falas', fala.id, { envio: 'falhou', erro: e.message });
@@ -503,6 +503,9 @@ async function sincronizarCaixa(caixa) {
 let emCurso = null;
 export function sincronizarEmails({ todas = false } = {}) {
   if (!mailReady || estado.mail !== 'open') return Promise.resolve(0);
+  /* Só a aba líder transforma e-mail em conversa: com duas abas abertas,
+     as duas criavam a mesma conversa ao mesmo tempo (duplicata). */
+  if (!souLider()) return Promise.resolve(0);
   if (emCurso) return emCurso;
   emCurso = (async () => {
     try {

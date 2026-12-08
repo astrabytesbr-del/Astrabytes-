@@ -31,6 +31,7 @@ import {
   mailReady, useConexoes, marcarLido, moverEmail, emailViraChamado, sincronizarEmails,
 } from '../../integracoes/sincronia.js';
 import { SinalEmail, AnexosDoEmail } from '../../integracoes/Conexoes.jsx';
+import { qtd } from '../../dados/texto.js';
 
 /* Caixa de e-mail do suporte — a visão "carta" da caixa. A
    conversa com o cliente mora em Conversas: lá cada e-mail do
@@ -422,7 +423,7 @@ export default function Emails({ nav, onAviso, onIr, canal, param }) {
       const doStore = new Map(emails.filter((e) => e.msg_id).map((e) => [e.msg_id, e]));
       setSrv({ escopo, itens: r.map((m) => doStore.get(m.id) || daBusca(m)) });
       setAberto(null);
-      onAviso(`${r.length} resultado(s) no servidor.`);
+      onAviso(`${r.length} ${qtd(r.length, 'resultado', 'resultados')} no servidor.`);
     } catch (err) { onAviso(`A busca no servidor falhou: ${err.message}`); }
     setBuscando(false);
   }
@@ -519,7 +520,7 @@ export default function Emails({ nav, onAviso, onIr, canal, param }) {
               <NcChip Icon={SlidersHorizontal} active={filtrosAtivos > 0} onClick={() => setFiltrando(true)}>{filtrosAtivos ? `Filtros (${filtrosAtivos})` : 'Filtros'}</NcChip>
               <NcSearch value={termo} onChange={setTermo} placeholder="Buscar e-mails" label="Buscar e-mails" />
               {srv && <NcChip Icon={Search} active onClick={() => setSrv(null)}>{`No servidor: ${srv.itens.length} · voltar à pasta`}</NcChip>}
-              {marcando && <NcChip Icon={ListChecks} active onClick={() => { setMarcando(false); setMarcados([]); }}>{`${marcados.length} marcado(s) · sair`}</NcChip>}
+              {marcando && <NcChip Icon={ListChecks} active onClick={() => { setMarcando(false); setMarcados([]); }}>{`${marcados.length} ${qtd(marcados.length, 'marcado', 'marcados')} · sair`}</NcChip>}
               {marcando && (
                 <NcMore
                   rotulo="os e-mails marcados"

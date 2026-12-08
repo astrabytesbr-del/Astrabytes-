@@ -4,7 +4,7 @@ import { LayoutGrid, Sunrise, Mail } from 'lucide-react';
 
 import {
   NeoTopBar, MenuStage, NcDock, MenuCard, NcMobileHeader,
-  NcAppearanceProvider, NcTituloProvider, useAparencia, DOCK_MENU, DOCK_VOLTAR,
+  NcAppearanceProvider, NcTituloProvider, useTitulo, useAparencia, DOCK_MENU, DOCK_VOLTAR,
 } from './neo';
 import { PAGINAS_HOME, DOMINIOS, canal, paiDe, nomeDaRota } from './app/catalogo.js';
 import { TELAS } from './app/telas.js';
@@ -51,7 +51,29 @@ function irPara(destino) {
   window.location.hash = `#/${destino}`;
 }
 
+/* Notebook com pouca altura (≤ 960 px, ex.: 1440 × 900 e 1366 × 768):
+   nas telas de trabalho a moldura confortável deixava duas linhas de
+   lista (cabeçalho 120 + título 64 + dock 156). Capacidade é altura
+   útil (Fonte 18), então ali a moldura passa ao Modo Expandido — o
+   título sobe para o cabeçalho e o dock encolhe. A home e as casas
+   continuam confortáveis: são elas que reproduzem a referência.
+   Regra em docs/regra-celular.md. */
+const ALTURA_CURTA = '(max-height: 960px)';
+function useAlturaCurta() {
+  const [curta, setCurta] = useState(() => typeof window !== 'undefined' && !!window.matchMedia?.(ALTURA_CURTA).matches);
+  useEffect(() => {
+    const mq = window.matchMedia?.(ALTURA_CURTA);
+    if (!mq) return undefined;
+    const ouvir = () => setCurta(mq.matches);
+    mq.addEventListener('change', ouvir);
+    return () => mq.removeEventListener('change', ouvir);
+  }, []);
+  return curta;
+}
+
 function App({ sessao }) {
+  const alturaCurta = useAlturaCurta();
+  const { titulo: tituloPublicado } = useTitulo();
   const [rota, setRota] = useState(lerRota);
   const [pagina, setPagina] = useState(0);
   const [paginaCasa, setPaginaCasa] = useState({});
@@ -211,16 +233,28 @@ function App({ sessao }) {
     );
   }
 
+  const expandidoEfetivo = ap.expandido || (alturaCurta && !compacta && rota.tipo !== 'inicio' && rota.tipo !== 'casa');
   const tituloCompacto = rota.tipo === 'casa' ? DOMINIOS[rota.dominio].label : telaAtual?.label;
+  /* Subtítulo do cabeçalho do celular: a linha de objetivo que a tela
+     publica (ex.: "4 abertos · 1 fora do prazo"). O contexto do dock
+     falava do item selecionado e aparecia na LISTA, antes de abrir
+     qualquer coisa. Repetir o título ("Geral / Geral") não informa. */
+  const subtituloCompacto = (() => {
+    if (rota.tipo === 'inicio') return undefined;
+    const s = tituloPublicado?.subtitle || dock?.title;
+    if (!s || typeof s !== 'string') return s || undefined;
+    const igual = (a, b) => String(a || '').trim().toLowerCase() === String(b || '').trim().toLowerCase();
+    return igual(s, tituloCompacto) || igual(s, tituloPublicado?.title) ? undefined : s;
+  })();
 
   return (
-    <main className={`app-shell${compacta ? ' compacta' : ''}${estreita ? ' estreita' : ''}${baixa ? ' baixa' : ''}`} data-layout-mode={ap.layout}>
+    <main className={`app-shell${compacta ? ' compacta' : ''}${estreita ? ' estreita' : ''}${baixa ? ' baixa' : ''}`} data-layout-mode={expandidoEfetivo ? 'expanded' : ap.layout}>
       <div className="scanlines" aria-hidden="true" />
       {compacta ? (
         <NcMobileHeader
           marca={rota.tipo === 'inicio'}
           titulo={tituloCompacto}
-          subtitulo={rota.tipo !== 'inicio' ? dock?.title : undefined}
+          subtitulo={subtituloCompacto}
           onVoltar={rota.tipo !== 'inicio' ? () => { if (!voltarCamada()) voltarUmNivel(); } : undefined}
           utilidades={[
             { rotulo: chatNaoLidas ? `Chat do time: ${chatNaoLidas} não lidas` : 'Chat do time', Icon: MessageSquareText, badge: chatNaoLidas, onClick: () => irPara('chat') },
@@ -229,7 +263,7 @@ function App({ sessao }) {
         />
       ) : (
         <NeoTopBar
-          expandido={ap.expandido}
+          expandido={expandidoEfetivo}
           onToggleLayout={ap.alternarLayout}
           dots={pontos}
           activeDot={pontoAtivo}

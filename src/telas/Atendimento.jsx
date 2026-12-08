@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   MessagesSquare, Plus, Send, CircleCheck, KanbanSquare, RotateCcw, Paperclip, UserPlus, UserCheck, Lock,
   Inbox, Hourglass, Archive, MessageSquare, Crown, QrCode, RefreshCw, ListChecks, Building2, Download,
-  Clock4, History, Ban, FileSpreadsheet, MessageSquareQuote, Reply, Pencil, Forward, Copy, X,
+  Clock4, History, Ban, FileSpreadsheet, Reply, Pencil, Forward, Copy, X, Zap,
 } from 'lucide-react';
 import {
   NcStage, NcScreenTitle, NcPanel, NcSplit, NcSearch, NcChip, NcSpacer, NcTabs,
@@ -13,7 +13,7 @@ import { NcTexto, NcTextoLongo, NcSegmentado } from '../neo/NcFields.jsx';
 import { NcAnexo } from '../neo/NcFiles.jsx';
 import { NcMore } from '../neo/NcMore.jsx';
 import { useComposicao } from '../neo/composicao.jsx';
-import { ModalRespostaPronta } from './suporte/RespostaPronta.jsx';
+import Atalhos from './suporte/Atalhos.jsx';
 import { useCollection, store, iniciaisDe, nomeColaborador, CURRENT_USER } from '../dados/store.js';
 import { hojeBR, horaAgora, dataRelativa } from '../dados/datas.js';
 import { PRIORIDADES } from '../app/ModalTarefa.jsx';
@@ -135,7 +135,7 @@ export default function Atendimento({ nav, onAviso, onIr, canal, param, canalFix
   const tarefas = useCollection('tarefas');
   const [modalChamado, setModalChamado] = useState(null);   // 'triagem' | 'finalizar' | 'gerir' | '360' | 'bloquear'
   const [horario, setHorario] = useState(false);
-  const [escolhendoResposta, setEscolhendoResposta] = useState(false);
+  const [atalhos, setAtalhos] = useState(false);   // painel de atalhos no lugar da lista
   const [editando, setEditando] = useState(null);         // fala sendo editada
   const [encaminhando, setEncaminhando] = useState(null); // fala sendo encaminhada
   const { compacta, estreita } = useComposicao();
@@ -317,13 +317,26 @@ export default function Atendimento({ nav, onAviso, onIr, canal, param, canalFix
     tentativa?.then(() => onAviso('Enviada.')).catch((err) => onAviso(`Ainda não saiu: ${err.message}`));
   }
 
+  /* Os atalhos devolvem o arquivo/texto depois de buscar (assíncrono):
+     por isso escrevem pelo estado mais recente da conversa, não pelo da hora do clique. */
+  function noRascunho(id, fn) {
+    setRascunhos((r) => ({ ...r, [id]: fn(r[id] || { texto: '', nota: false, arquivos: [] }) }));
+  }
+  function adicionarArquivos(novos) {
+    if (!chamado) return;
+    const limite = (LIMITE_MB[chamado.canal] || 10) * 1024 * 1024;
+    const grandes = novos.filter((f) => f.size > limite);
+    if (grandes.length) onAviso(`${grandes.map((f) => f.name).join(', ')}: passa de ${LIMITE_MB[chamado.canal] || 10} MB e ficou de fora.`);
+    noRascunho(chamado.id, (r) => ({ ...r, nota: false, arquivos: [...r.arquivos, ...novos.filter((f) => f.size <= limite)] }));
+  }
+  function inserirTexto(texto) {
+    if (!chamado) return;
+    noRascunho(chamado.id, (r) => ({ ...r, nota: false, texto: r.texto ? `${r.texto}\n${texto}` : texto }));
+  }
   function anexar(ev) {
     const novos = [...(ev.target.files || [])];
     ev.target.value = '';
-    const limite = (LIMITE_MB[chamado?.canal] || 10) * 1024 * 1024;
-    const grandes = novos.filter((f) => f.size > limite);
-    if (grandes.length) onAviso(`${grandes.map((f) => f.name).join(', ')}: passa de ${LIMITE_MB[chamado.canal] || 10} MB e ficou de fora.`);
-    mudarRascunho({ arquivos: [...rascunho.arquivos, ...novos.filter((f) => f.size <= limite)] });
+    adicionarArquivos(novos);
   }
 
   /* Conectar/desconectar o WhatsApp derruba ou liga a recepção da empresa
@@ -492,7 +505,20 @@ export default function Atendimento({ nav, onAviso, onIr, canal, param, canalFix
         >
           <NcSplit wide>
             <div className="nc-pane">
-              {fila.length === 0 ? (
+              {atalhos && chamado && !estreita ? (
+                <Atalhos
+                  chamado={chamado}
+                  emailDoCliente={emailDoChamado}
+                  opcoesResposta={opcoesResposta}
+                  podeAnexar={Boolean(real(chamado.canal) && chamado.canal !== CANAL_OO)}
+                  onInserirResposta={inserirResposta}
+                  onInserirTexto={inserirTexto}
+                  onAnexar={adicionarArquivos}
+                  onIr={onIr}
+                  onAviso={onAviso}
+                  onFechar={() => setAtalhos(false)}
+                />
+              ) : fila.length === 0 ? (
                 <NcEmpty Icon={MessagesSquare} title={termo ? 'Nada encontrado' : 'Nenhuma conversa aqui'}>
                   {termo ? `Nenhuma conversa com "${termo}". Tente outra palavra ou a aba Todas.` : 'Quando um cliente escrever pelo WhatsApp ou por e-mail, a conversa aparece aqui.'}
                 </NcEmpty>
@@ -627,7 +653,7 @@ export default function Atendimento({ nav, onAviso, onIr, canal, param, canalFix
                               ? { id: 'mensagem', nome: 'Voltar a escrever para o cliente', Icon: MessageSquare, onClick: () => mudarRascunho({ nota: false }) }
                               : { id: 'nota', nome: 'Escrever nota interna', Icon: Lock, onClick: () => mudarRascunho({ nota: true }) },
                             podeAnexar && { id: 'anexar', nome: 'Anexar arquivo', Icon: Paperclip, onClick: () => arquivo.current?.click() },
-                            !rascunho.nota && opcoesResposta.length > 0 && { id: 'pronta', nome: 'Inserir resposta pronta', Icon: MessageSquareQuote, onClick: () => setEscolhendoResposta(true) },
+                            !rascunho.nota && { id: 'atalhos', nome: 'Atalhos: respostas, manuais, OrcaOne', Icon: Zap, onClick: () => setAtalhos(true) },
                           ].filter(Boolean)}
                         />
                         {campoTexto}
@@ -651,8 +677,8 @@ export default function Atendimento({ nav, onAviso, onIr, canal, param, canalFix
                         {campoTexto}
                         {podeAnexar && <NcButton variant="quiet" Icon={Paperclip} aria-label="Anexar" title="Anexar arquivo" onClick={() => arquivo.current?.click()} />}
                         {/* Atalhos do chat (chat_atalhos) e modelos de e-mail (email_templates) do original. */}
-                        {!rascunho.nota && opcoesResposta.length > 0 && (
-                          <NcButton variant="quiet" Icon={MessageSquareQuote} aria-label="Inserir resposta pronta" title="Inserir resposta pronta" onClick={() => setEscolhendoResposta(true)} />
+                        {!rascunho.nota && (
+                          <NcButton variant={atalhos ? 'solid' : 'quiet'} Icon={Zap} aria-label="Atalhos" aria-pressed={atalhos} title="Atalhos: respostas prontas, manuais da base de conhecimento e ações do OrcaOne" onClick={() => setAtalhos((v) => !v)} />
                         )}
                         <NcButton
                           variant="solid"
@@ -745,7 +771,24 @@ export default function Atendimento({ nav, onAviso, onIr, canal, param, canalFix
       {horario && <ModalHorario onClose={() => setHorario(false)} onAviso={onAviso} />}
       {editando && <ModalEditarFala fala={editando} onClose={() => setEditando(null)} onAviso={onAviso} />}
       {encaminhando && <ModalEncaminhar fala={encaminhando} deChamado={chamado} onClose={() => setEncaminhando(null)} onAviso={onAviso} onIr={onIr} />}
-      {chamado && escolhendoResposta && <ModalRespostaPronta opcoes={opcoesResposta} onEscolher={inserirResposta} onClose={() => setEscolhendoResposta(false)} />}
+      {/* No celular a lista e o chat não ficam lado a lado: os atalhos abrem numa folha de baixo. */}
+      {chamado && atalhos && estreita && (
+        <NcModal title="Atalhos" fecharLabel="Fechar" onClose={() => setAtalhos(false)}>
+          <Atalhos
+            semTopo
+            chamado={chamado}
+            emailDoCliente={emailDoChamado}
+            opcoesResposta={opcoesResposta}
+            podeAnexar={Boolean(real(chamado.canal) && chamado.canal !== CANAL_OO)}
+            onInserirResposta={(id) => { inserirResposta(id); setAtalhos(false); }}
+            onInserirTexto={(t) => { inserirTexto(t); setAtalhos(false); }}
+            onAnexar={(arqs) => { adicionarArquivos(arqs); setAtalhos(false); }}
+            onIr={onIr}
+            onAviso={onAviso}
+            onFechar={() => setAtalhos(false)}
+          />
+        </NcModal>
+      )}
 
       {criando && (
         <NcModal

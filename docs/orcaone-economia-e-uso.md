@@ -50,3 +50,30 @@ Orçamentos, ordens de serviço, agenda, pedidos, estoque, calculadora, recibos,
 clientes cadastrados, biblioteca de itens, vitrine/link na bio, promoções da
 loja, pedidos de orçamento pela vitrine, WhatsApp e equipe (contas com 2+
 pessoas ativas — não depende do período).
+
+## Uso e custo do Resend (OrcaOne → E-mails → Uso e custo)
+
+Mostra a cota do mês do Resend (usados, limite, % e previsão até o fim do mês),
+o gasto previsto em US$/R$ e o custo por 1.000 e-mails. Avisa no sino ao passar
+de 80% e de 100% (uma vez por mês). No plano Free, passar do limite **para os
+envios**; nos pagos, cobra o excedente por 1.000.
+
+- O número vem da função **`admin-resend-uso`** do OrcaOne
+  (`supabase/functions/admin-resend-uso`), que lê `GET /usage` do Resend com a chave
+  que só existe lá e devolve só contagens. Só admin com área financeiro ou manutenção.
+- O preço não vem da API: o plano e a cotação do dólar ficam em
+  `settings.orcaoneResend` (botão "Plano e cotação"). Tabela de preços conferida em out/2026
+  (`src/telas/orcaone/resendDados.js`).
+- "Usar … na Margem por plano" grava o custo real por 1.000 nos custos de referência.
+- **Conferência:** Resend × `email_send_log`. A diferença são e-mails que saíram sem
+  passar pelo `_shared/enviarEmail.ts` (hoje: admin-send-user-email, scheduled-notifications,
+  send-contact-email).
+
+### Passos no OrcaOne
+
+1. `supabase functions deploy admin-resend-uso` (na pasta do OrcaOne, logado na conta dele).
+2. Se a `RESEND_API_KEY` for só de envio ("Sending access"), crie no Resend uma chave
+   **Full access** e grave como segredo `RESEND_USAGE_API_KEY`. A tela avisa quando falta.
+3. Segredo `ALLOWED_ORIGIN` das funções do OrcaOne deve incluir
+   `https://painel.astrabytes.com.br` — sem isso o navegador bloqueia as funções de admin
+   chamadas do painel publicado (no `localhost` já funciona).

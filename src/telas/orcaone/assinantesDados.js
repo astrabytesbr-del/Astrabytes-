@@ -1,5 +1,6 @@
 import { rpcOO, funcaoOO, tabelaOO } from '../../integracoes/orcaoneAdmin.js';
 import { fichaDaConta, exigirSessao, clienteOrcaone } from '../../integracoes/orcaone.js';
+import { qtd } from '../../dados/texto.js';
 
 /* =========================================================
    ASSINANTES DO ORCAONE — leituras e escritas da tela
@@ -55,7 +56,7 @@ export function situacaoDaLinha(l, ficha) {
     if (l.subscription_status === 'canceled') return ['Pro cancelado', 'gray'];
     return ['Pagante', 'green'];
   }
-  if (ficha && testeAtivo(ficha.trial_ends_at)) return [`Em teste · ${diasAte(ficha.trial_ends_at)} dia(s)`, 'purple'];
+  if (ficha && testeAtivo(ficha.trial_ends_at)) return [`Em teste · ${diasAte(ficha.trial_ends_at)} ${qtd(diasAte(ficha.trial_ends_at), 'dia', 'dias')}`, 'purple'];
   return ['Grátis', 'gray'];
 }
 

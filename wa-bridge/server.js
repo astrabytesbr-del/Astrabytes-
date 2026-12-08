@@ -32,7 +32,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { criarPush } from './push.js';
 
-const PONTE_VERSAO = '1.6';   // aparece em /estado e no app (Integrações): confirma que o container foi reconstruído
+const PONTE_VERSAO = '1.7';   // aparece em /estado e no app (Integrações): confirma que o container foi reconstruído
 const env = process.env;
 const EVO = String(env.EVOLUTION_URL || 'http://evolution:8080').replace(/\/$/, '');
 const APIKEY = env.EVOLUTION_APIKEY || '';
@@ -51,6 +51,13 @@ const GAP_MAX = Number(env.GAP_MAX_MS ?? 2000);
 const TETO_MIN = Number(env.TETO_POR_MINUTO || 20);
 const DIGITANDO = env.DIGITANDO !== 'false';
 const ONLINE_GRACA_MS = Number(env.ONLINE_GRACA_MS || 60000);
+// Sessão do AstraBytes (Supabase). Com EXIGIR_SESSAO=true o token fixo não
+// basta: o token está no JavaScript do site, a sessão de quem entrou não.
+const SUPA = String(env.SUPABASE_URL || '').replace(/\/$/, '');
+const SUPA_ANON = env.SUPABASE_ANON_KEY || '';
+const EXIGIR_SESSAO = env.EXIGIR_SESSAO === 'true';
+// Alerta no celular quando o WhatsApp fica fora mais que isso.
+const ALERTA_QUEDA_MS = Number(env.ALERTA_QUEDA_MS || 5 * 60000);
 
 if (!APIKEY) { console.error('[wa-bridge] Configure EVOLUTION_APIKEY no .env (veja .env.example)'); process.exit(1); }
 if (!TOKEN || !SEGREDO) console.warn('[wa-bridge] ⚠ BRIDGE_TOKEN ou WEBHOOK_SECRET vazio — use só em teste.');
@@ -75,6 +82,12 @@ function salvar() {
     try {
       const corte = Date.now() - DIAS * 864e5;
       E.eventos = E.eventos.filter((x) => (x.em || 0) >= corte).slice(-MAX_EVENTOS);
+      // acks e "já respondido pelo plantão" cresciam para sempre.
+      const ids = new Set(E.eventos.map((x) => x.id).filter(Boolean));
+      for (const id of Object.keys(E.acks)) if (!ids.has(id)) delete E.acks[id];
+      const semana = Date.now() - 7 * 864e5;
+      for (const [n, em] of Object.entries(E.respondidos)) if (em < semana) delete E.respondidos[n];
+      if (vistos.size > MAX_EVENTOS * 2) { vistos.clear(); E.eventos.forEach((x) => { if (x.t === 'msg') vistos.add(x.id); }); }
       const tmp = `${ARQ}.tmp`;
       fs.writeFileSync(tmp, JSON.stringify(E));
       fs.renameSync(tmp, ARQ);
@@ -102,6 +115,10 @@ async function evo(metodo, rota, corpo, { timeout = 20000 } = {}) {
     const txt = await r.text();
     let json = null; try { json = txt ? JSON.parse(txt) : null; } catch { json = { bruto: txt }; }
     return { ok: r.ok, status: r.status, json };
+  } catch (e) {
+    // Rede: a mensagem crua ("fetch failed", "aborted") não diz nada a quem atende.
+    log(`Evolution ${metodo} ${rota}: ${e.message}`);
+    throw new Error(e.name === 'AbortError' ? 'A Evolution demorou demais para responder. Tente de novo em instantes.' : 'A Evolution (WhatsApp) não está respondendo no servidor. Verifique a VPS.');
   } finally { clearTimeout(t); }
 }
 
@@ -327,7 +344,7 @@ async function enviarTexto(para, texto, citar = null) {
     const number = await destino(para);
     const quoted = cit?.quoted;
     const r = await evo('POST', `/message/sendText/${INST}`, { number, text: texto, delay: tempoDigitando(texto), linkPreview: true, ...(quoted ? { quoted } : {}) }, { timeout: 30000 });
-    if (!r.ok) throw new Error(r.json?.response?.message?.[0]?.exists === false ? 'Esse número não tem WhatsApp.' : `Evolution recusou (${r.status})`);
+    if (!r.ok) { log(`envio recusado ${r.status}: ${resumo(r.json)}`); throw new Error(erroDoEnvio(r.status, r.json)); }
     const id = r.json?.key?.id;
     if (id) marcarAck(id, statusDe(r.json?.status) || 'servidor');
     return r.json;
@@ -382,6 +399,74 @@ async function estadoConexao() {
   } catch { return 'offline'; }
 }
 
+/* ───────────────────────── sessão ───────────────────────── */
+const sessoes = new Map();   // jwt → { ok, ate }
+async function sessaoValida(jwt) {
+  if (!jwt || !SUPA || !SUPA_ANON) return false;
+  const c = sessoes.get(jwt);
+  if (c && c.ate > Date.now()) return c.ok;
+  let ok = false;
+  try {
+    const ctrl = new AbortController(); const t = setTimeout(() => ctrl.abort(), 6000);
+    const r = await fetch(`${SUPA}/auth/v1/user`, { headers: { apikey: SUPA_ANON, Authorization: `Bearer ${jwt}` }, signal: ctrl.signal });
+    clearTimeout(t); ok = r.ok;
+  } catch { ok = false; }
+  sessoes.set(jwt, { ok, ate: Date.now() + (ok ? 5 * 60000 : 30000) });
+  if (sessoes.size > 500) for (const [k, v] of sessoes) if (v.ate < Date.now()) sessoes.delete(k);
+  return ok;
+}
+
+/* ───────────────────────── saúde e alerta de queda ─────────────────────────
+   /saude era "ok" mesmo com o WhatsApp desconectado — foi assim que os
+   canais ficaram parados por semanas sem ninguém saber. Agora a saúde diz
+   o estado real (para monitor externo) e a ponte avisa no celular quando
+   o WhatsApp fica fora mais de ALERTA_QUEDA_MS, e de novo quando volta. */
+let saude = { estado: 'unknown', em: 0 };
+let caiuEm = 0;
+let alertou = false;
+async function vigiar() {
+  const st = await estadoConexao();
+  saude = { estado: st, em: Date.now() };
+  if (st === 'open') {
+    if (alertou && push) push.enviar({ categoria: 'sistema', titulo: 'WhatsApp de volta', corpo: 'A conexão do WhatsApp voltou. As mensagens voltam a entrar.', tag: 'wa-queda', rota: 'cfg-integracoes' }).catch(() => {});
+    caiuEm = 0; alertou = false;
+    return;
+  }
+  if (!caiuEm) caiuEm = Date.now();
+  if (!alertou && Date.now() - caiuEm >= ALERTA_QUEDA_MS && push) {
+    alertou = true;
+    const motivo = { close: 'desconectou (precisa ler o QR de novo)', connecting: 'está esperando a leitura do QR', offline: 'não responde (Evolution fora do ar)', noinstance: 'não tem instância criada', badkey: 'recusou a chave da ponte' }[st] || `está em "${st}"`;
+    log(`ALERTA: WhatsApp ${motivo} há ${Math.round((Date.now() - caiuEm) / 60000)} min`);
+    push.enviar({ categoria: 'sistema', titulo: 'WhatsApp fora do ar', corpo: `O WhatsApp ${motivo}. Mensagens novas não estão chegando. Abra Configurações → Integrações.`, tag: 'wa-queda', rota: 'cfg-integracoes' }).catch(() => {});
+  }
+}
+
+/* Envio com a mesma chave (`idem`) devolve o resultado do primeiro, em
+   vez de mandar de novo: o "reenviar" depois de um tempo esgotado não
+   duplica a mensagem no WhatsApp do cliente. */
+const idem = new Map();   // chave → { promessa, ate }
+function umaVez(chave, fn) {
+  if (!chave) return fn();
+  const k = String(chave).slice(0, 120);
+  const agora = Date.now();
+  for (const [c, v] of idem) if (v.ate < agora) idem.delete(c);
+  const hit = idem.get(k);
+  if (hit) return hit.promessa;
+  const promessa = fn().catch((e) => { idem.delete(k); throw e; });   // falhou: pode tentar de novo
+  idem.set(k, { promessa, ate: agora + 30 * 60000 });
+  return promessa;
+}
+
+/* Mensagem de erro para o atendente (o detalhe técnico fica no log). */
+function erroDoEnvio(status, json) {
+  if (json?.response?.message?.[0]?.exists === false) return 'Esse número não tem WhatsApp.';
+  if (saude.estado && saude.estado !== 'open' && saude.estado !== 'unknown') return 'O WhatsApp está desconectado. Leia o QR em Configurações → Integrações e tente de novo.';
+  if (status === 401 || status === 403) return 'A Evolution recusou a chave da ponte. Confira EVOLUTION_APIKEY no servidor.';
+  if (status === 404) return 'A instância do WhatsApp não existe na Evolution. Conecte de novo em Integrações.';
+  if (status >= 500) return 'A Evolution teve um erro interno. Tente de novo em instantes.';
+  return `O WhatsApp recusou o envio (${status}).`;
+}
+
 /* ───────────────────────── HTTP ───────────────────────── */
 function corsDe(req) {
   const o = req.headers.origin;
@@ -390,7 +475,7 @@ function corsDe(req) {
   const local = /^https?:\/\/(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/.test(o) || /^(capacitor|ionic):\/\/localhost$/.test(o);
   // local é sempre aceito (dev e celular); APP_ORIGINS soma o painel publicado.
   if (local || ORIGENS.includes('*') || ORIGENS.includes(o)) {
-    return { 'Access-Control-Allow-Origin': o, Vary: 'Origin', 'Access-Control-Allow-Headers': 'content-type, x-bridge-token', 'Access-Control-Allow-Methods': 'GET, POST, OPTIONS' };
+    return { 'Access-Control-Allow-Origin': o, Vary: 'Origin', 'Access-Control-Allow-Headers': 'content-type, x-bridge-token, authorization', 'Access-Control-Allow-Methods': 'GET, POST, OPTIONS' };
   }
   return null;
 }
@@ -416,10 +501,18 @@ const servidor = http.createServer(async (req, res) => {
     }
     if (cors === null) return j({ erro: 'origem não autorizada' }, 403);
     if (req.method === 'OPTIONS') { res.writeHead(204, cors); return res.end(); }
-    if (u.pathname === '/saude') return j({ ok: true });
+    if (u.pathname === '/saude') {
+      if (Date.now() - saude.em > 30000) await vigiar().catch(() => {});
+      const ok = saude.estado === 'open';
+      return j({ ok, whatsapp: saude.estado, webhook: webhookOk, ponte: PONTE_VERSAO }, ok ? 200 : 503);
+    }
 
     const tok = req.headers['x-bridge-token'] || u.searchParams.get('token') || '';
     if (TOKEN && tok !== TOKEN) return j({ erro: 'token' }, 401);
+    if (EXIGIR_SESSAO) {
+      const jwt = String(req.headers.authorization || '').replace(/^Bearer\s+/i, '') || u.searchParams.get('sessao') || '';
+      if (!(await sessaoValida(jwt))) return j({ erro: 'Sessão do AstraBytes ausente ou vencida. Entre de novo no app.' }, 401);
+    }
 
     if (req.method === 'GET' && u.pathname === '/eventos') {
       res.writeHead(200, { 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-cache', Connection: 'keep-alive', ...cors });
@@ -447,17 +540,17 @@ const servidor = http.createServer(async (req, res) => {
 
     if (u.pathname === '/enviar/texto') {
       if (!b.para || !String(b.texto || '').trim()) return j({ erro: 'para e texto' }, 400);
-      const r = await enviarTexto(b.para, String(b.texto), b.citar || null);
+      const r = await umaVez(b.idem && `t:${b.idem}`, () => enviarTexto(b.para, String(b.texto), b.citar || null));
       return j({ id: r?.key?.id || null, key: r?.key || null });
     }
     if (u.pathname === '/enviar/midia') {
-      const r = await enfileirar(async () => {
+      const r = await umaVez(b.idem && `m:${b.idem}`, () => enfileirar(async () => {
         const number = await destino(b.para);
         const x = await evo('POST', `/message/sendMedia/${INST}`, { number, mediatype: b.mediatype, mimetype: b.mimetype, fileName: b.fileName, caption: b.caption || '', media: b.base64 }, { timeout: 60000 });
-        if (!x.ok) throw new Error(`Evolution recusou o arquivo (${x.status})`);
+        if (!x.ok) { log(`arquivo recusado ${x.status}: ${resumo(x.json)}`); throw new Error(x.status === 413 ? 'O arquivo é grande demais para o WhatsApp.' : erroDoEnvio(x.status, x.json)); }
         if (x.json?.key?.id) marcarAck(x.json.key.id, 'servidor');
         return x.json;
-      });
+      }));
       return j({ id: r?.key?.id || null, key: r?.key || null });
     }
     if (u.pathname.startsWith('/push/')) {
@@ -530,6 +623,9 @@ servidor.listen(PORTA, async () => {
   tentar();
   varrer();
   setInterval(varrer, VARREDURA_MS);
+  vigiar().catch(() => {});
+  setInterval(() => vigiar().catch(() => {}), 60000);
+  if (EXIGIR_SESSAO && (!SUPA || !SUPA_ANON)) log('⚠ EXIGIR_SESSAO=true sem SUPABASE_URL/SUPABASE_ANON_KEY: ninguém vai conseguir entrar.');
 });
 
 const sair = () => { try { fs.writeFileSync(ARQ, JSON.stringify(E)); } catch { /* nada */ } process.exit(0); };

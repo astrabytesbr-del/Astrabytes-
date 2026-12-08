@@ -20,6 +20,7 @@ import { store, CURRENT_USER, COLUNA_FINAL, concluida, registrar, nomeColaborado
 import { hojeBR, diasAte, lerBR } from '../../dados/datas.js';
 import { sincronizarComTarefas } from '../suporte/chamado.js';
 import { avisarNoCelular } from '../../integracoes/pushEnviar.js';
+import { qtd } from '../../dados/texto.js';
 
 export const eu = () => CURRENT_USER.colaborador_id;
 
@@ -339,7 +340,7 @@ export function arquivarConcluidas(dias = null) {
   if (!alvo.length) return 0;
   const iso = new Date().toISOString();
   store.mesclar('tarefas', alvo.map((t) => ({ id: t.id, arquivada_em: iso })), 'id');
-  registrar({ categoria: 'dados', acao: 'arquivou', colecao: 'tarefas', texto: `arquivou ${alvo.length} tarefa(s) concluída(s)${dias == null ? '' : ' automaticamente'}` });
+  registrar({ categoria: 'dados', acao: 'arquivou', colecao: 'tarefas', texto: `arquivou ${alvo.length} ${qtd(alvo.length, 'tarefa concluída', 'tarefas concluídas')}${dias == null ? '' : ' automaticamente'}` });
   return alvo.length;
 }
 

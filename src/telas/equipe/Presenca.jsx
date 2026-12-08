@@ -9,6 +9,7 @@ import { useCollection, store } from '../../dados/store.js';
 import { noMesAtual, diasAte } from '../../dados/datas.js';
 import { ausenteHoje } from './Ausencias.jsx';
 import { pode, semPermissao, minutos, fimDe } from './regras.js';
+import { qtd } from '../../dados/texto.js';
 
 /* Presença e jornada (PresencaView do RainByte): quem está de
    turno agora, quem está de plantão e quem está fora.
@@ -115,7 +116,7 @@ export default function Presenca({ nav, onAviso, onIr, canal }) {
   return (
     <>
       <NcStage>
-        <NcScreenTitle Icon={canal.Icon} tone={canal.tone} title="Presença e jornada" subtitle={`Agora são ${agora.toTimeString().slice(0, 5)} — ${emTurno.length} pessoa(s) em turno, ${fora.length} fora hoje.`} />
+        <NcScreenTitle Icon={canal.Icon} tone={canal.tone} title="Presença e jornada" subtitle={`Agora são ${agora.toTimeString().slice(0, 5)} — ${emTurno.length} ${qtd(emTurno.length, 'pessoa', 'pessoas')} em turno, ${fora.length} fora hoje.`} />
         <NcPanel
           flush
           toolbar={

@@ -15,6 +15,7 @@
    ========================================================= */
 
 import { doPc } from './host.js';
+import { cabecalhoSessao, sseComSessao } from './sessaoPonte.js';
 const URL = doPc(import.meta.env.VITE_EVOLUTION_URL || '');
 const APIKEY = import.meta.env.VITE_EVOLUTION_APIKEY || '';
 const INSTANCE = import.meta.env.VITE_EVOLUTION_INSTANCE || '';
@@ -29,7 +30,7 @@ export const evolutionInstancia = INSTANCE || (modoPonte ? 'da ponte' : '');
 async function ponte(metodo, rota, corpo, extra = {}) {
   const r = await fetch(`${PONTE}${rota}`, {
     method: metodo,
-    headers: { 'x-bridge-token': PONTE_TOKEN, ...(corpo ? { 'Content-Type': 'application/json' } : {}) },
+    headers: { 'x-bridge-token': PONTE_TOKEN, ...(await cabecalhoSessao()), ...(corpo ? { 'Content-Type': 'application/json' } : {}) },
     body: corpo ? JSON.stringify(corpo) : undefined,
     ...extra,
   });
@@ -47,9 +48,10 @@ export const buscarEventos = (desde, aPartirDe) => ponte('GET', `/mensagens?desd
 /** "Tem coisa nova" em tempo real. Devolve a função que desliga. */
 export function assinarEventos(aoNovo) {
   if (!modoPonte || typeof EventSource === 'undefined') return () => {};
-  const es = new EventSource(`${PONTE}/eventos?token=${encodeURIComponent(PONTE_TOKEN)}`);
-  es.onmessage = (e) => { try { aoNovo(JSON.parse(e.data)); } catch { /* ignora */ } };
-  return () => es.close();
+  return sseComSessao(
+    (sessao) => `${PONTE}/eventos?token=${encodeURIComponent(PONTE_TOKEN)}${sessao ? `&sessao=${encodeURIComponent(sessao)}` : ''}`,
+    (e) => { try { aoNovo(JSON.parse(e.data)); } catch { /* ignora */ } },
+  );
 }
 /** Estado completo da ponte (conexão, fila, webhook, versão, plantão). */
 export async function estadoDaPonte() {
@@ -160,8 +162,11 @@ function drenar() {
 const enfileirar = (fn) => new Promise((res, rej) => { fila.push({ fn, res, rej }); drenar(); });
 
 /* `citar` (opcional) = { id, remoteJid, fromMe, texto }: sai como resposta. */
-export const sendText = (phone, text, citar = null) => (modoPonte
-  ? pelaPonte(() => ponte('POST', '/enviar/texto', { para: phone, texto: text, ...(citar ? { citar } : {}) }))
+/* `idem` (opcional): chave do envio. A ponte devolve o resultado do
+   primeiro envio com a mesma chave em vez de mandar de novo — o
+   "reenviar" depois de um tempo esgotado não duplica a mensagem. */
+export const sendText = (phone, text, citar = null, idem = '') => (modoPonte
+  ? pelaPonte(() => ponte('POST', '/enviar/texto', { para: phone, texto: text, ...(citar ? { citar } : {}), ...(idem ? { idem } : {}) }))
   : enfileirar(() => enviarAgora(phone, text, citar)));
 
 /** Edita uma mensagem nossa (o WhatsApp só aceita nos primeiros 15 min). */
@@ -341,8 +346,8 @@ export async function fetchMediaBase64(key) {
 }
 
 /* Envia arquivo (imagem, vídeo, documento) pela mesma fila. */
-export function sendMedia(phone, { mediatype, mimetype, fileName, caption = '', base64 }) {
-  if (modoPonte) return pelaPonte(() => ponte('POST', '/enviar/midia', { para: phone, mediatype, mimetype, fileName, caption, base64 }));
+export function sendMedia(phone, { mediatype, mimetype, fileName, caption = '', base64, idem = '' }) {
+  if (modoPonte) return pelaPonte(() => ponte('POST', '/enviar/midia', { para: phone, mediatype, mimetype, fileName, caption, base64, ...(idem ? { idem } : {}) }));
   return enfileirar(async () => {
     const number = await resolveWaNumber(phone);
     const r = await post('/message/sendMedia', { number, mediatype, mimetype, fileName, caption, media: base64 });

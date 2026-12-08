@@ -84,3 +84,23 @@ Opção **"Atendente vê só os próprios atendimentos"** (desligada de fábrica
 - **Push no celular:** com a opção ligada, mensagem de WhatsApp de conversa com dono avisa só o
   dono e quem vê tudo; mensagem na fila (sem dono) avisa todos. O app manda à ponte quem é dono
   de cada número (`POST /push/carteira`, ponte 1.5).
+
+## Atalhos do atendimento (botão ⚡ no compositor)
+
+Com a conversa aberta, o ⚡ abre os **Atalhos** no lugar da lista de conversas (na mesa)
+ou numa folha de baixo (no celular, pelo `+`). A conversa continua aberta ao lado.
+
+| Casa | O que faz |
+|---|---|
+| **Respostas** | Respostas prontas e modelos de e-mail; tocar insere no campo |
+| **Conhecimento** | Artigos publicados: **Anexar** o arquivo do artigo (ex.: manual em PDF), mandar o **link** do arquivo (vale 7 dias), inserir links ou o texto do artigo |
+| **OrcaOne** | Acha a conta do cliente (pela conversa do OrcaOne ou pelo e-mail): **link de troca de senha** (com confirmação; a mensagem para o cliente entra no campo), abrir a ficha da conta, mandar o link do app |
+
+- Nada sai sozinho: texto e anexo entram no compositor e o atendente confere e envia.
+  A troca de senha é ação no OrcaOne e vai para a auditoria dos dois sistemas.
+- Canal que não leva anexo (conversa do OrcaOne): a casa Conhecimento oferece o link.
+- **Arquivos de verdade:** anexo da Base de conhecimento agora é guardado no bucket privado
+  `arquivos` do Supabase interno (pasta da org; migration `bancos/interno/.../20261017120000_arquivos.sql`).
+  Sem banco (modo local) só cabem arquivos até 2 MB. Anexos antigos (só o nome) aparecem
+  como "registrado sem o arquivo" — anexe de novo no artigo.
+- Código: `src/telas/suporte/Atalhos.jsx`, `src/dados/arquivos.js`.

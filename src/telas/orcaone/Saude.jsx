@@ -7,6 +7,7 @@ import { NcTexto, NcTextoLongo, NcSegmentado } from '../../neo/NcFields.jsx';
 import { useDadoOrcaone, carregarSaude, abrirIncidente, encerrarIncidente } from '../../integracoes/orcaoneNegocio.js';
 import { EstadoOrcaone } from './Estado.jsx';
 import { UsoDoSistema } from './SaudeUso.jsx';
+import { qtd } from '../../dados/texto.js';
 
 /* Saúde do OrcaOne em produção: incidentes, testes automáticos
    (cadastro, orçamento, agenda, pedido) e alertas das últimas 24 h.
@@ -44,14 +45,14 @@ export default function SaudeOrcaone({ nav, onIr, onAviso, canal }) {
   return (
     <>
       <NcStage>
-        <NcScreenTitle Icon={canal.Icon} tone={canal.tone} title="Saúde do sistema" subtitle={s ? (ok ? 'Tudo funcionando no OrcaOne' : `${s.ativos.length} incidente(s) ativo(s) · ${s.falhas24h} teste(s) falharam em 24 h`) : 'OrcaOne em produção'} />
+        <NcScreenTitle Icon={canal.Icon} tone={canal.tone} title="Saúde do sistema" subtitle={s ? (ok ? 'Tudo funcionando no OrcaOne' : `${s.ativos.length} ${qtd(s.ativos.length, 'incidente ativo', 'incidentes ativos')} · ${s.falhas24h} ${qtd(s.falhas24h, 'teste', 'testes')} falharam em 24 h`) : 'OrcaOne em produção'} />
         <NcPanel toolbar={<NcTabs tabs={ABAS} active={aba} onChange={setAba} label="Partes da saúde do sistema" />}>
           {aba !== 'agora' ? <UsoDoSistema aba={aba} onIr={onIr} /> : EstadoOrcaone({ d, area: 'manutencao', onIr }) || (
             <>
               <NcMetrics>
                 <NcMetric label="Incidentes ativos" value={s.ativos.length} hint="faixa visível aos usuários" tone={s.ativos.length ? 'coral' : 'green'} />
                 <NcMetric label="Testes em 24 h" value={s.execucoes24h} hint={`${s.falhas24h} com falha`} tone={s.falhas24h ? 'orange' : 'green'} />
-                <NcMetric label="Alertas em 24 h" value={s.alertas.length} hint={`${s.alertas.filter((a) => a.severity === 'critical').length} crítico(s)`} tone={s.alertas.some((a) => a.severity === 'critical') ? 'coral' : 'green'} />
+                <NcMetric label="Alertas em 24 h" value={s.alertas.length} hint={`${s.alertas.filter((a) => a.severity === 'critical').length} ${qtd(s.alertas.filter((a) => a.severity === 'critical').length, 'crítico', 'críticos')}`} tone={s.alertas.some((a) => a.severity === 'critical') ? 'coral' : 'green'} />
                 <NcMetric label="Fluxos testados" value={s.testes.length} hint="último resultado de cada" tone="blue" />
               </NcMetrics>
 
@@ -111,7 +112,7 @@ export default function SaudeOrcaone({ nav, onIr, onAviso, canal }) {
       </NcStage>
       <NcDock
         nav={nav}
-        context={{ Icon: Activity, title: s ? (ok ? 'OrcaOne funcionando' : `${s.ativos.length} incidente(s) ativo(s)`) : 'Saúde do OrcaOne', subtitle: s ? `${s.falhas24h} falha(s) de teste em 24 h` : 'lendo…' }}
+        context={{ Icon: Activity, title: s ? (ok ? 'OrcaOne funcionando' : `${s.ativos.length} ${qtd(s.ativos.length, 'incidente ativo', 'incidentes ativos')}`) : 'Saúde do OrcaOne', subtitle: s ? `${s.falhas24h} ${qtd(s.falhas24h, 'falha', 'falhas')} de teste em 24 h` : 'lendo…' }}
         action={{ Icon: Siren, title: 'Abrir incidente', subtitle: 'Avisa os usuários do OrcaOne', onClick: () => (d.conexao === 'open' ? setAbrindo(true) : onAviso('Entre no OrcaOne em Integrações.')) }}
       />
       {abrindo && (

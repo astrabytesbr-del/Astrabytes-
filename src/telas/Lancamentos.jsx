@@ -21,6 +21,7 @@ import {
   lerOfx, analisarOfx, aplicarOfx, ehTransferencia, transferir, saldoPorConta, valorPagoDepoisDaEdicao,
   zerarFinanceiro,
 } from './financeiro/regras.js';
+import { qtd } from '../dados/texto.js';
 
 /* Uma tela, três recortes — #/lancamentos, #/receber, #/pagar.
    É a mesma lista com o filtro de partida diferente: quem abre
@@ -247,7 +248,7 @@ export default function Lancamentos({ nav, onAviso, onIr, canal, param }) {
   }
   function aplicarExtrato() {
     const r = aplicarOfx(extrato.analise, extrato.conta);
-    onAviso(`Extrato aplicado: ${r.conciliados} conciliado(s), ${r.criados} lançamento(s) criado(s).`);
+    onAviso(`Extrato aplicado: ${r.conciliados} ${qtd(r.conciliados, 'conciliado', 'conciliados')}, ${r.criados} ${qtd(r.criados, 'lançamento criado', 'lançamentos criados')}.`);
     setExtrato(null);
     setAba('conciliacao');
   }
@@ -284,7 +285,7 @@ export default function Lancamentos({ nav, onAviso, onIr, canal, param }) {
       { rotulo: 'Pago em', valor: (l) => l.pago_em || '' },
       { rotulo: 'Situação', valor: (l) => situacao(l).texto },
     ], filtrados);
-    onAviso(`${filtrados.length} lançamento(s) exportado(s).`);
+    onAviso(`${filtrados.length} ${qtd(filtrados.length, 'lançamento exportado', 'lançamentos exportados')}.`);
   }
 
   const maisAcoes = [
@@ -588,7 +589,7 @@ export default function Lancamentos({ nav, onAviso, onIr, canal, param }) {
       {extrato && (
         <NcModal
           title="Conferir o extrato"
-          description={`${extrato.nome} · ${extrato.analise.length} movimentação(ões): ${extrato.analise.filter((a) => a.match).length} batem com lançamentos, ${extrato.analise.filter((a) => !a.match && !a.repetida).length} viram lançamento novo${extrato.analise.some((a) => a.repetida) ? `, ${extrato.analise.filter((a) => a.repetida).length} já importada(s)` : ''}.`}
+          description={`${extrato.nome} · ${extrato.analise.length} ${qtd(extrato.analise.length, 'movimentação', 'movimentações')}: ${extrato.analise.filter((a) => a.match).length} batem com lançamentos, ${extrato.analise.filter((a) => !a.match && !a.repetida).length} viram lançamento novo${extrato.analise.some((a) => a.repetida) ? `, ${extrato.analise.filter((a) => a.repetida).length} já importada(s)` : ''}.`}
           fecharLabel="Cancelar"
           acaoLabel={`Aplicar (${extrato.analise.filter((a) => !a.repetida).length})`}
           acao={aplicarExtrato}

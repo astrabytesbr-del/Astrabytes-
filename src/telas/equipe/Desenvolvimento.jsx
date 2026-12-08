@@ -4,6 +4,7 @@ import TelaRegistros from '../../app/TelaRegistros.jsx';
 import { store, nomeColaborador, iniciais, CURRENT_USER } from '../../dados/store.js';
 import { opColaboradores } from '../../app/opcoes.js';
 import { quando, dataRelativa, hojeBR, cmpData, diasAte } from '../../dados/datas.js';
+import { qtd } from '../../dados/texto.js';
 
 /* 1:1 e feedback (DesenvolvimentoView do RainByte): as conversas
    individuais (agenda + notas) e os ciclos de feedback com nota de
@@ -32,7 +33,7 @@ const umaum = {
   ordenar: cmpData('data'),
   metricas: (t) => [
     { label: 'Conversas 1:1', value: t.length, hint: 'registradas', tone: 'blue' },
-    { label: 'Agendadas', value: t.filter((x) => x.status === 'agendada').length, hint: `${t.filter((x) => x.status === 'agendada' && diasAte(x.data) < 0).length} atrasada(s)`, tone: 'purple' },
+    { label: 'Agendadas', value: t.filter((x) => x.status === 'agendada').length, hint: `${t.filter((x) => x.status === 'agendada' && diasAte(x.data) < 0).length} ${qtd(t.filter((x) => x.status === 'agendada' && diasAte(x.data) < 0).length, 'atrasada', 'atrasadas')}`, tone: 'purple' },
     { label: 'Feedbacks', value: store.list('feedbacks').length, hint: 'no histórico', tone: 'green' },
   ],
   linha: (x) => ({

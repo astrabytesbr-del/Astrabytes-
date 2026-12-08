@@ -14,6 +14,7 @@ import {
 import { lerBR, quando, diasAte } from '../../dados/datas.js';
 import { meuPapel, meuDepartamento, arquivada, nomesResponsaveis } from '../tarefas/regras.js';
 import { situacao } from '../projetos/comum.js';
+import { qtd } from '../../dados/texto.js';
 
 /* Painel (o Dashboard do RainByte): a empresa inteira numa
    tela. Quatro números, uma fila do que pede decisão e dois
@@ -84,9 +85,9 @@ export default function Painel({ nav, onIr, canal }) {
   const reunioesHoje = reunioes.filter((m) => diasAte(m.data) === 0 && ['agendada', 'andamento'].includes(m.status));
 
   const alertas = [
-    ...(ve('work') && tarefasAtrasadas.length ? [{ id: 'tatr', Icon: SquareCheckBig, tone: 'coral', titulo: `${tarefasAtrasadas.length} tarefa(s) atrasada(s)`, sub: `prazo vencido: ${tarefasAtrasadas.slice(0, 4).map((t) => t.codigo).join(', ')}`, rota: 'tarefas/atrasadas', tag: 'Tarefas' }] : []),
+    ...(ve('work') && tarefasAtrasadas.length ? [{ id: 'tatr', Icon: SquareCheckBig, tone: 'coral', titulo: `${tarefasAtrasadas.length} ${qtd(tarefasAtrasadas.length, 'tarefa atrasada', 'tarefas atrasadas')}`, sub: `prazo vencido: ${tarefasAtrasadas.slice(0, 4).map((t) => t.codigo).join(', ')}`, rota: 'tarefas/atrasadas', tag: 'Tarefas' }] : []),
     ...(ve('work') ? atrasados.map((p) => ({ id: `p${p.id}`, Icon: TriangleAlert, tone: 'coral', titulo: `${p.nome} passou do prazo`, sub: `prazo era ${p.prazo}`, rota: `projetos/${p.id}`, tag: 'Projeto' })) : []),
-    ...(ve('meeting') && reunioesHoje.length ? [{ id: 'reu', Icon: CalendarClock, tone: 'purple', titulo: `${reunioesHoje.length} reunião(ões) hoje`, sub: reunioesHoje.slice(0, 3).map((m) => m.assunto).join(', '), rota: 'agenda', tag: 'Agenda' }] : []),
+    ...(ve('meeting') && reunioesHoje.length ? [{ id: 'reu', Icon: CalendarClock, tone: 'purple', titulo: `${reunioesHoje.length} ${qtd(reunioesHoje.length, 'reunião', 'reuniões')} hoje`, sub: reunioesHoje.slice(0, 3).map((m) => m.assunto).join(', '), rota: 'agenda', tag: 'Agenda' }] : []),
     ...(ve('clients') ? clientes.filter((c) => contratoVencendo(c)).map((c) => ({ id: `c${c.id}`, Icon: FileSignature, tone: 'orange', titulo: `Contrato de ${c.nome} vence ${quando(c.contrato_fim)}`, sub: 'renovar ou encerrar', rota: 'contratos', tag: 'Contrato' })) : []),
     ...(ve('finance') ? lancamentos.filter(lancamentoVencido).map((l) => ({ id: `l${l.id}`, Icon: Receipt, tone: 'coral', titulo: l.descricao, sub: `${brlCurto(l.valor)} · venceu ${quando(l.data)}`, rota: `${l.tipo === 'receita' ? 'receber' : 'pagar'}/${l.id}`, tag: l.tipo === 'receita' ? 'Cobrar' : 'Pagar' })) : []),
     ...(ve('support') ? chamados.filter((c) => c.status === 'aguardando').map((c) => ({ id: `h${c.id}`, Icon: MessagesSquare, tone: 'orange', titulo: `${nomeCliente(c.cliente_id)} espera resposta`, sub: c.assunto, rota: `atendimento/${c.id}`, tag: 'Atendimento' })) : []),
@@ -99,8 +100,8 @@ export default function Painel({ nav, onIr, canal }) {
   /* Os números que cabem ao papel — no máximo quatro. */
   const metricas = [
     ve('finance') && { id: 'res', label: 'Resultado do mês', value: brlCurto(r.saldo), hint: `receita recorrente de ${brlCurto(mrr)}`, tone: r.saldo >= 0 ? 'gold' : 'coral' },
-    ve('work') && { id: 'ent', label: 'Entregas', value: `${r.progresso.pct}%`, hint: `${r.atrasadas} tarefa(s) atrasada(s)`, tone: r.atrasadas ? 'orange' : 'green' },
-    ve('work') && { id: 'prj', label: 'Projetos ativos', value: projetos.filter((p) => p.status === 'andamento').length, hint: `${atrasados.length} atrasado(s)`, tone: atrasados.length ? 'coral' : 'green' },
+    ve('work') && { id: 'ent', label: 'Entregas', value: `${r.progresso.pct}%`, hint: `${r.atrasadas} ${qtd(r.atrasadas, 'tarefa atrasada', 'tarefas atrasadas')}`, tone: r.atrasadas ? 'orange' : 'green' },
+    ve('work') && { id: 'prj', label: 'Projetos ativos', value: projetos.filter((p) => p.status === 'andamento').length, hint: `${atrasados.length} ${qtd(atrasados.length, 'atrasado', 'atrasados')}`, tone: atrasados.length ? 'coral' : 'green' },
     ve('support') && { id: 'ate', label: 'Atendimento', value: r.chamadosAbertos, hint: `${r.aguardando} esperando resposta`, tone: r.aguardando ? 'orange' : 'teal' },
     ve('meeting') && { id: 'reu', label: 'Reuniões hoje', value: reunioesHoje.length, hint: 'agendadas para hoje', tone: 'purple' },
     ve('clients') && { id: 'cli', label: 'Clientes ativos', value: clientes.filter((c) => c.status === 'ativo').length, hint: 'na base', tone: 'teal' },
@@ -131,7 +132,7 @@ export default function Painel({ nav, onIr, canal }) {
           Icon={canal.Icon}
           tone={canal.tone}
           title="Painel"
-          subtitle={`${alertas.length ? `${alertas.length} coisa(s) pedem decisão agora.` : 'Nada pedindo decisão agora.'}${comoPapel ? ` Vendo como ${nomePapel}.` : ''}${ctxDept ? ` Recorte do departamento ${ctxDept}.` : ''}`}
+          subtitle={`${alertas.length ? `${alertas.length} ${qtd(alertas.length, 'coisa', 'coisas')} pedem decisão agora.` : 'Nada pedindo decisão agora.'}${comoPapel ? ` Vendo como ${nomePapel}.` : ''}${ctxDept ? ` Recorte do departamento ${ctxDept}.` : ''}`}
         />
         <NcPanel
           toolbar={papel === 'ADMIN' ? (

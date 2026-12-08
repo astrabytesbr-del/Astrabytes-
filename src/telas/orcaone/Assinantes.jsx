@@ -14,6 +14,7 @@ import FichaAssinante from './AssinantesFicha.jsx';
 import {
   listarAssinantes, contagens, situacaoDaLinha, criarConta, POR_PAGINA, SITUACOES, PLANOS, AREAS_OO, CAPACIDADES_OO,
 } from './assinantesDados.js';
+import { qtd } from '../../dados/texto.js';
 
 /* =========================================================
    ASSINANTES DO ORCAONE — a gestão de contas
@@ -77,7 +78,7 @@ export default function AssinantesOO({ nav, onIr, onAviso, canal, param }) {
     setOcupado(true);
     try {
       const { ok, falhas } = await acaoOO({
-        texto: `mandou e-mail "${lote.assunto.trim()}" para ${marcados.length} assinante(s)`,
+        texto: `mandou e-mail "${lote.assunto.trim()}" para ${marcados.length} ${qtd(marcados.length, 'assinante', 'assinantes')}`,
         executar: async () => {
           let certos = 0; const erradas = [];
           for (const m of marcados) {   // uma por vez, como o painel
@@ -86,7 +87,7 @@ export default function AssinantesOO({ nav, onIr, onAviso, canal, param }) {
           return { ok: certos, falhas: erradas };
         },
       });
-      onAviso(falhas.length ? `E-mail enviado para ${ok} de ${marcados.length}. O OrcaOne recusou ${falhas.length}: ${falhas[0]}` : `E-mail enviado para ${ok} assinante(s).`);
+      onAviso(falhas.length ? `E-mail enviado para ${ok} de ${marcados.length}. O OrcaOne recusou ${falhas.length}: ${falhas[0]}` : `E-mail enviado para ${ok} ${qtd(ok, 'assinante', 'assinantes')}.`);
       setModal(null); setMarcando(false); setMarcados([]); setLote({ assunto: '', mensagem: '' });
     } catch (e) { onAviso(`O OrcaOne recusou: ${e.message}`); }
     setOcupado(false);
@@ -99,7 +100,7 @@ export default function AssinantesOO({ nav, onIr, onAviso, canal, param }) {
     try {
       const nomeConta = nova.nome.trim() || 'conta sem nome';
       const r = await acaoOO({
-        texto: `criou a conta de equipe ${nomeConta} (${nova.superAdmin ? 'super admin' : `${grantsNova} área(s)`}) — motivo: ${nova.motivo.trim()}`,
+        texto: `criou a conta de equipe ${nomeConta} (${nova.superAdmin ? 'super admin' : `${grantsNova} ${qtd(grantsNova, 'área', 'áreas')}`}) — motivo: ${nova.motivo.trim()}`,
         executar: () => criarConta(nova),
       });
       setNova(NOVA());
@@ -114,7 +115,7 @@ export default function AssinantesOO({ nav, onIr, onAviso, canal, param }) {
       <NcStage>
         <NcScreenTitle
           Icon={canal.Icon} tone={canal.tone} title="Assinantes"
-          subtitle={n ? `${n.todos} conta(s) no OrcaOne · ${n.pro} no Pro · ${n.novos} nova(s) em 30 dias` : 'As contas do OrcaOne, lidas ao vivo'}
+          subtitle={n ? `${n.todos} ${qtd(n.todos, 'conta', 'contas')} no OrcaOne · ${n.pro} no Pro · ${n.novos} ${qtd(n.novos, 'nova', 'novas')} em 30 dias` : 'As contas do OrcaOne, lidas ao vivo'}
         />
         <NcPanel
           flush
@@ -123,7 +124,7 @@ export default function AssinantesOO({ nav, onIr, onAviso, canal, param }) {
               <NcSearch value={termo} onChange={setTermo} placeholder="Buscar por empresa ou e-mail" label="Buscar assinantes" />
               <NcSelect compacto label="Plano" value={plano} onChange={filtrar(setPlano)} options={PLANOS} />
               <NcSelect compacto label="Situação" value={situacao} onChange={filtrar(setSituacao)} options={SITUACOES} />
-              {marcando && <NcChip Icon={ListChecks} active onClick={() => { setMarcando(false); setMarcados([]); }}>{`${marcados.length} marcado(s) · sair`}</NcChip>}
+              {marcando && <NcChip Icon={ListChecks} active onClick={() => { setMarcando(false); setMarcados([]); }}>{`${marcados.length} ${qtd(marcados.length, 'marcado', 'marcados')} · sair`}</NcChip>}
               <NcSpacer />
               <NcMore
                 rotulo="a lista de assinantes"
@@ -167,7 +168,7 @@ export default function AssinantesOO({ nav, onIr, onAviso, canal, param }) {
                               <span className="nc-row-lead"><NcAvatar iniciais={iniciaisDe(l.business_name || l.email || '?')} size="sm" /></span>
                               <span className="nc-row-main">
                                 <strong>{l.business_name || l.email}</strong>
-                                <small>{l.email} · desde {dataBR(l.created_at)}{l.quotes_count != null ? ` · ${l.quotes_count} orçamento(s)` : ''}</small>
+                                <small>{l.email} · desde {dataBR(l.created_at)}{l.quotes_count != null ? ` · ${l.quotes_count} ${qtd(l.quotes_count, 'orçamento', 'orçamentos')}` : ''}</small>
                               </span>
                               <span className="nc-row-side">
                                 {marcando && marcada && <NcTag tone="blue">Marcada</NcTag>}
@@ -201,7 +202,7 @@ export default function AssinantesOO({ nav, onIr, onAviso, canal, param }) {
       />
 
       {modal === 'lote' && (
-        <NcModal title={`E-mail para ${marcados.length} assinante(s)`} description="Sai pelo e-mail do OrcaOne, um por conta, com a marca dele."
+        <NcModal title={`E-mail para ${marcados.length} ${qtd(marcados.length, 'assinante', 'assinantes')}`} description="Sai pelo e-mail do OrcaOne, um por conta, com a marca dele."
           fecharLabel="Cancelar" acaoLabel={ocupado ? 'Enviando…' : 'Enviar para todos'} acaoDisabled={ocupado || !lote.assunto.trim() || !lote.mensagem.trim()}
           acao={enviarLote} onClose={() => setModal(null)}>
           <NcKv label="Para">{marcados.slice(0, 5).map((m) => m.business_name || 'sem nome').join(', ')}{marcados.length > 5 ? ` e mais ${marcados.length - 5}` : ''}</NcKv>

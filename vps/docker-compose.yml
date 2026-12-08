@@ -1,0 +1,145 @@
+# AstraBytes (rainbyte-neo) na VPS: Evolution + wa-bridge + email-bridge + Caddy (HTTPS)
+# Layout na VPS:  /opt/astrabytes/{vps, wa-bridge, email-bridge, evolution/segredos}
+# Subir:  cd /opt/astrabytes/vps && docker compose up -d --build
+# Logs:   docker compose logs -f wa-bridge evolution email-bridge
+#
+# Só o Caddy abre portas (80/443). A Evolution NÃO é exposta: quem fala com
+# ela é a ponte, pela rede interna do docker. O app usa só os tokens das pontes.
+name: astrabytes
+
+# Logs do Docker com teto (sem isto crescem até encher o disco da VPS).
+x-logs: &logs
+  logging:
+    driver: json-file
+    options:
+      max-size: "10m"
+      max-file: "3"
+
+services:
+  caddy:
+    <<: *logs
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      PONTE_DOMAIN: ${PONTE_DOMAIN}
+      EMAIL_DOMAIN: ${EMAIL_DOMAIN}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - wa-bridge
+      - email-bridge
+
+  evolution:
+    <<: *logs
+    # Versão FIXA (latest = 2.4 em teste).
+    image: evoapicloud/evolution-api:v2.3.7
+    restart: always
+    environment:
+      AUTHENTICATION_API_KEY: ${EVOLUTION_APIKEY:?defina EVOLUTION_APIKEY}
+      SERVER_URL: http://evolution:8080
+      # "*" de propósito: só a ponte (rede interna) alcança a Evolution.
+      CORS_ORIGIN: "*"
+      DEL_INSTANCE: "false"
+      DATABASE_ENABLED: "true"
+      DATABASE_PROVIDER: postgresql
+      DATABASE_CONNECTION_URI: postgresql://evolution:${POSTGRES_PASSWORD:?defina POSTGRES_PASSWORD}@postgres:5432/evolution?schema=public
+      DATABASE_CONNECTION_CLIENT_NAME: evolution
+      DATABASE_SAVE_DATA_INSTANCE: "true"
+      DATABASE_SAVE_DATA_NEW_MESSAGE: "true"
+      DATABASE_SAVE_MESSAGE_UPDATE: "true"
+      DATABASE_SAVE_DATA_CONTACTS: "true"
+      DATABASE_SAVE_DATA_CHATS: "true"
+      CACHE_REDIS_ENABLED: "true"
+      CACHE_REDIS_URI: redis://redis:6379/6
+      CACHE_REDIS_PREFIX_KEY: ${REDIS_PREFIX:-evolution}
+      CACHE_REDIS_SAVE_INSTANCES: "false"
+      CACHE_LOCAL_ENABLED: "false"
+    volumes:
+      - evolution_instances:/evolution/instances
+    depends_on:
+      - postgres
+      - redis
+
+  wa-bridge:
+    <<: *logs
+    build: ../wa-bridge
+    restart: always
+    environment:
+      EVOLUTION_URL: http://evolution:8080
+      EVOLUTION_APIKEY: ${EVOLUTION_APIKEY}
+      EVOLUTION_INSTANCE: ${EVOLUTION_INSTANCE:-rainbyte}
+      BRIDGE_PORT: "8090"
+      BRIDGE_TOKEN: ${BRIDGE_TOKEN:?defina BRIDGE_TOKEN}
+      WEBHOOK_SECRET: ${WEBHOOK_SECRET:?defina WEBHOOK_SECRET}
+      PUBLIC_WEBHOOK_URL: http://wa-bridge:8090
+      APP_ORIGINS: ${APP_ORIGINS:-}
+      FCM_CREDENCIAIS: ${FCM_CREDENCIAIS:-}
+      APNS_CHAVE: ${APNS_CHAVE:-}
+      APNS_KEY_ID: ${APNS_KEY_ID:-}
+      APNS_TEAM_ID: ${APNS_TEAM_ID:-}
+      APNS_BUNDLE_ID: ${APNS_BUNDLE_ID:-br.com.rainbyte.astrabytes}
+      APNS_AMBIENTE: ${APNS_AMBIENTE:-sandbox}
+      # E-mail do suporte: a ponte escuta o email-bridge pela rede interna.
+      MAILBRIDGE_URL: http://email-bridge:8025
+      MAILBRIDGE_TOKEN: ${MAILBRIDGE_TOKEN:-}
+      # Sessão do AstraBytes (ver wa-bridge/.env.example). EXIGIR_SESSAO=true
+      # só depois de publicar o app que manda a sessão.
+      SUPABASE_URL: ${SUPABASE_URL:-}
+      SUPABASE_ANON_KEY: ${SUPABASE_ANON_KEY:-}
+      EXIGIR_SESSAO: ${EXIGIR_SESSAO:-false}
+      ALERTA_QUEDA_MS: ${ALERTA_QUEDA_MS:-300000}
+      PONTE_INTERNA_TOKEN: ${PONTE_INTERNA_TOKEN:-}
+    volumes:
+      - wa_bridge_data:/app/data
+      - ../evolution/segredos:/app/segredos:ro
+    depends_on:
+      - evolution
+
+  email-bridge:
+    <<: *logs
+    build: ../email-bridge
+    restart: unless-stopped
+    env_file: ../email-bridge/.env
+    environment:
+      BRIDGE_PORT: "8025"
+      SUPABASE_URL: ${SUPABASE_URL:-}
+      SUPABASE_ANON_KEY: ${SUPABASE_ANON_KEY:-}
+      EXIGIR_SESSAO: ${EXIGIR_SESSAO:-false}
+      APP_ORIGINS: ${APP_ORIGINS:-}
+      PONTE_INTERNA_TOKEN: ${PONTE_INTERNA_TOKEN:-}
+
+  postgres:
+    <<: *logs
+    image: postgres:16-alpine
+    restart: always
+    environment:
+      POSTGRES_USER: evolution
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: evolution
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U evolution -d evolution"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+    volumes:
+      - evolution_pg:/var/lib/postgresql/data
+
+  redis:
+    <<: *logs
+    image: redis:7-alpine
+    restart: always
+    volumes:
+      - evolution_redis:/data
+
+volumes:
+  caddy_data:
+  caddy_config:
+  evolution_instances:
+  evolution_pg:
+  evolution_redis:
+  wa_bridge_data:

@@ -16,6 +16,7 @@ import { ESTADOS_PROJETO, opEstadosProjeto, situacao, projetoEncerrado, criarPro
 import { avisarPessoa } from './tarefas/regras.js';
 import { opColaboradores, opClientes } from '../app/opcoes.js';
 import BotaoFluxo, { SugestaoFluxo } from '../app/fluxos/BotaoFluxo.jsx';
+import { qtd } from '../dados/texto.js';
 
 /* Projetos: lista à esquerda, ficha à direita. O progresso NÃO
    é digitado — sai das tarefas ligadas ao projeto, no quadro.
@@ -160,7 +161,7 @@ export default function Projetos({ nav, onAviso, onIr, canal, param }) {
               <NcMetric label="Ativos" value={ativos.length} hint={`de ${projetos.length} projetos`} tone="blue" />
               <NcMetric label="Atrasados" value={atrasados} hint="passaram do prazo" tone={atrasados ? 'coral' : 'green'} />
               <NcMetric label="Concluídos" value={projetos.filter((p) => p.status === 'concluido').length} hint={`${projetos.length ? Math.round((projetos.filter((p) => p.status === 'concluido').length / projetos.length) * 100) : 0}% do total`} tone="green" />
-              <NcMetric label="Tarefas" value={`${geral.feitas} de ${geral.total}`} hint={`produtividade de ${geral.pct}% · ${tarefas.filter(ehAtrasada).length} atrasada(s)`} tone="purple" />
+              <NcMetric label="Tarefas" value={`${geral.feitas} de ${geral.total}`} hint={`produtividade de ${geral.pct}% · ${tarefas.filter(ehAtrasada).length} ${qtd(tarefas.filter(ehAtrasada).length, 'atrasada', 'atrasadas')}`} tone="purple" />
             </NcMetrics>
           </div>
           <NcSplit wide>

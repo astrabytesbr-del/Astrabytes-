@@ -15,6 +15,7 @@ import {
   useLeituraOO, carregarAdmins, carregarCapacidades, carregarRegistro, carregarSaudeAuditoria, carregarAcessos, buscarPessoa,
   concederArea, revogarArea, tornarSuper, tirarSuper, mudarCapacidade, registrarConsulta, resumoRegistro,
 } from './SegurancaDados.js';
+import { qtd } from '../../dados/texto.js';
 
 /* Admins e auditoria do OrcaOne: quem pode o quê no painel,
    o que os admins fizeram, a trilha de um orçamento e quem
@@ -91,7 +92,7 @@ export default function SegurancaOO({ nav, onIr, onAviso, canal }) {
       <NcStage>
         <NcScreenTitle
           Icon={canal.Icon} tone={canal.tone} title="Admins e auditoria"
-          subtitle={adm ? `${supers.length} super admin(s) · ${lista.length - supers.length} admin(s) por área${saudeOk === false ? ' · auditoria com falha' : ''}` : 'Quem pode o quê no painel do OrcaOne'}
+          subtitle={adm ? `${supers.length} super admin(s) · ${lista.length - supers.length} ${qtd(lista.length - supers.length, 'admin', 'admins')} por área${saudeOk === false ? ' · auditoria com falha' : ''}` : 'Quem pode o quê no painel do OrcaOne'}
         />
         <NcPanel flush toolbar={<NcTabs tabs={ABAS} active={aba} onChange={setAba} label="Partes da segurança" />}>
           {dA.conexao !== 'open' ? <div className="nc-pane">{EstadoOrcaone({ d: dA, onIr })}</div> : (
@@ -103,7 +104,7 @@ export default function SegurancaOO({ nav, onIr, onAviso, canal }) {
                   <NcMetric label="Ações de admin" value={dR.valor ? acoes7 : '—'} hint="nos últimos 7 dias" tone="gray" />
                   <NcMetric
                     label="Auditoria" value={saudeOk == null ? '—' : saudeOk && !jobsFalhando ? 'Em dia' : 'Atenção'}
-                    hint={saudeOk === false ? 'eventos faltando' : jobsFalhando ? `${jobsFalhando} rotina(s) falhando` : 'registrando tudo'}
+                    hint={saudeOk === false ? 'eventos faltando' : jobsFalhando ? `${jobsFalhando} ${qtd(jobsFalhando, 'rotina', 'rotinas')} falhando` : 'registrando tudo'}
                     tone={saudeOk == null ? 'gray' : saudeOk && !jobsFalhando ? 'green' : 'coral'}
                   />
                 </NcMetrics>
@@ -179,7 +180,7 @@ export default function SegurancaOO({ nav, onIr, onAviso, canal }) {
       </NcStage>
       <NcDock
         nav={nav}
-        context={{ Icon: ShieldCheck, title: adm ? `${lista.length} admin(s) no OrcaOne` : 'Admins e auditoria', subtitle: adm ? `${supers.length} super · ${acoes7} ação(ões) em 7 dias` : 'lendo…' }}
+        context={{ Icon: ShieldCheck, title: adm ? `${lista.length} ${qtd(lista.length, 'admin', 'admins')} no OrcaOne` : 'Admins e auditoria', subtitle: adm ? `${supers.length} super · ${acoes7} ${qtd(acoes7, 'ação', 'ações')} em 7 dias` : 'lendo…' }}
         action={{ Icon: UserPlus, title: 'Dar acesso de admin', subtitle: 'A alguém que já tem conta', onClick: () => (dA.conexao === 'open' ? setNovo({ email: '', achado: null, tipo: 'areas', areas: [], nivel: 'manage', motivo: '', erro: '' }) : onAviso('Entre no OrcaOne em Integrações.')) }}
       />
 
@@ -251,7 +252,7 @@ function NovoAdmin({ novo, setNovo, lista, onPronto, onCriarConta }) {
       } else {
         if (!novo.areas.length) { set({ erro: 'Marque pelo menos uma área.' }); return; }
         for (const ar of novo.areas) await concederArea(alvo, ar, novo.nivel); // eslint-disable-line no-await-in-loop
-        onPronto(p.user_id, `${p.email} recebeu ${novo.areas.length} área(s).`);
+        onPronto(p.user_id, `${p.email} recebeu ${novo.areas.length} ${qtd(novo.areas.length, 'área', 'áreas')}.`);
       }
     } catch (e) { set({ erro: e.message }); }
   }
@@ -358,7 +359,7 @@ function AuditoriaOrcamento({ onIr }) {
                       <span className="nc-row-lead"><Clock strokeWidth={1.8} aria-hidden="true" className={`nc-icon ${tone}`} /></span>
                       <span className="nc-row-main">
                         <strong>{rot}</strong>
-                        <small>{QUEM_FEZ[e.actor_type] || e.actor_type} · {dataHoraBR(e.created_at)}{e.changed_fields?.length ? ` · mudou ${e.changed_fields.length} campo(s)` : ''}</small>
+                        <small>{QUEM_FEZ[e.actor_type] || e.actor_type} · {dataHoraBR(e.created_at)}{e.changed_fields?.length ? ` · mudou ${e.changed_fields.length} ${qtd(e.changed_fields.length, 'campo', 'campos')}` : ''}</small>
                       </span>
                       <span className="nc-row-side">{e.status === 'error' && <NcTag tone="coral">Erro</NcTag>}<NcTag tone={tone}>{rot}</NcTag></span>
                     </NcRow>
@@ -399,7 +400,7 @@ function SaudeAuditoria({ d, onIr }) {
                 return (
                   <NcRow key={a.area} statica>
                     <span className="nc-row-lead">{a.ok || !a.ativa ? <CircleCheck strokeWidth={1.8} aria-hidden="true" className={`nc-icon ${tone}`} /> : <TriangleAlert strokeWidth={1.8} aria-hidden="true" className="nc-icon coral" />}</span>
-                    <span className="nc-row-main"><strong>{a.area}</strong><small>{a.fato} criado(s) × {a.evento} evento(s) em {saude.dias} dias · {a.detalhe}</small></span>
+                    <span className="nc-row-main"><strong>{a.area}</strong><small>{a.fato} {qtd(a.fato, 'criado', 'criados')} × {a.evento} {qtd(a.evento, 'evento', 'eventos')} em {saude.dias} dias · {a.detalhe}</small></span>
                     <span className="nc-row-side"><NcTag tone={tone}>{rot}</NcTag></span>
                   </NcRow>
                 );

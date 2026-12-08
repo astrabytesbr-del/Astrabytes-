@@ -3,6 +3,7 @@ import { LayoutGrid, History, Inbox, SquareCheckBig, CalendarDays, Heart } from 
 import { NcModal, NcTabs, NcMetrics, NcMetric, NcList, NcRow, NcTag, NcEmpty, NcSection } from '../../neo';
 import { useCollection, concluida, nomeColaborador } from '../../dados/store.js';
 import { quando } from '../../dados/datas.js';
+import { qtd } from '../../dados/texto.js';
 
 /* Atividade 360 (Colaborador360Modal do RainByte): tudo o que
    passa por uma pessoa — auditoria, atendimentos, tarefas,
@@ -55,7 +56,7 @@ export default function Pessoa360({ pessoa, onFechar, onIr }) {
           <NcMetrics>
             <NcMetric label="Atendimentos" value={atendimentos.length} hint="sob responsabilidade" tone="blue" />
             <NcMetric label="Tarefas" value={minhas.filter((t) => !concluida(t)).length} hint={`abertas · ${minhas.length} no total`} tone="purple" />
-            <NcMetric label="Reuniões" value={agenda.length} hint={`${meusDeploys.length} deploy(s) · ${eventos.length} evento(s)`} tone="green" />
+            <NcMetric label="Reuniões" value={agenda.length} hint={`${meusDeploys.length} ${qtd(meusDeploys.length, 'deploy', 'deploys')} · ${eventos.length} ${qtd(eventos.length, 'evento', 'eventos')}`} tone="green" />
             <NcMetric label="Ausências" value={fora.length} hint="registradas" tone="coral" />
           </NcMetrics>
         </NcSection>

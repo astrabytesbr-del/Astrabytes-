@@ -315,3 +315,22 @@
 .nc-escala-valor { display: grid; min-width: 150px; text-align: center; }
 .nc-escala-valor strong { font-size: 26px; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--nc-text); }
 .nc-escala-valor small { font-size: 13px; color: var(--nc-text-soft); }
+
+/* Atalhos do atendimento (no lugar da lista de conversas, ou folha no celular) */
+.nc-atalhos { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.nc-atalhos-topo { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.nc-atalhos-topo strong { font-size: 17px; color: var(--nc-text); }
+.nc-atalhos .nc-tabs { flex-wrap: wrap; }
+.nc-atalhos-artigo { display: flex; flex-direction: column; gap: 10px; align-items: flex-start; min-width: 0; }
+.nc-atalhos-artigo > .nc-list { align-self: stretch; }
+.nc-atalhos-titulo { font-size: 16px; color: var(--nc-text); }
+.nc-atalhos-artigo > small { color: var(--nc-text-mute); }
+.nc-atalhos-previa {
+  margin: 0; align-self: stretch; padding: 10px 12px; max-height: 160px; overflow: auto; white-space: pre-wrap;
+  border-radius: var(--nc-radius-sm); border: 1px solid var(--nc-line); background: var(--nc-porcelain);
+  color: var(--nc-text-soft); font-size: 13px;
+}
+.nc-atalhos-conta { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: var(--nc-radius-md); background: var(--nc-info-soft); }
+.nc-atalhos-conta span { display: flex; flex-direction: column; min-width: 0; }
+.nc-atalhos-conta small { color: var(--nc-text-mute); }
+.nc-atalhos .nc-row-side { gap: 6px; }

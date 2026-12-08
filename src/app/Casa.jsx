@@ -9,6 +9,7 @@ import { useResumo, useCollection, situacaoProjeto, contratoVencendo } from '../
 import { diasAte } from '../dados/datas.js';
 import { useOrcaone, orcaoneReady } from '../integracoes/orcaone.js';
 import { HeartPulse } from 'lucide-react';
+import { qtd } from '../dados/texto.js';
 
 /* =========================================================
    CASA DO DOMÍNIO — NÍVEL 2 DA NAVEGAÇÃO
@@ -41,21 +42,21 @@ function useContexto(dominio, irPara) {
       const ativos = projetos.filter((p) => p.status === 'andamento');
       const sprint = sprints.find((s) => s.status === 'andamento');
       return {
-        context: { title: `${ativos.length} projetos em andamento`, subtitle: `${ativos.filter((p) => situacaoProjeto(p).rotulo === 'Atrasado').length} atrasado(s)${sprint ? ` · ${sprint.nome}` : ''}` },
+        context: { title: `${ativos.length} projetos em andamento`, subtitle: `${ativos.filter((p) => situacaoProjeto(p).rotulo === 'Atrasado').length} ${qtd(ativos.filter((p) => situacaoProjeto(p).rotulo === 'Atrasado').length, 'atrasado', 'atrasados')}${sprint ? ` · ${sprint.nome}` : ''}` },
         action: { Icon: FolderPlus, title: 'Novo projeto', subtitle: 'Abre o cadastro', onClick: () => irPara('projetos/novo') },
       };
     }
     case 'reunioes': {
       const hoje = reunioes.filter((x) => diasAte(x.data) === 0 && x.status === 'agendada');
       return {
-        context: { title: r.proximaReuniao ? `Próxima às ${r.proximaReuniao.hora}` : 'Agenda de hoje', subtitle: `${hoje.length} reunião(ões) ainda hoje` },
+        context: { title: r.proximaReuniao ? `Próxima às ${r.proximaReuniao.hora}` : 'Agenda de hoje', subtitle: `${hoje.length} ${qtd(hoje.length, 'reunião', 'reuniões')} ainda hoje` },
         action: { Icon: CalendarPlus, title: 'Nova reunião', subtitle: 'Quando, onde e com quem', onClick: () => irPara('agenda/nova') },
       };
     }
     case 'comercial': {
       const abertos = leads.filter((l) => !['ganho', 'perdido'].includes(l.etapa));
       return {
-        context: { title: `Pipeline — ${brlCurto(abertos.reduce((s, l) => s + l.valor, 0))}`, subtitle: `${abertos.length} oportunidades · ${clientes.filter((c) => contratoVencendo(c)).length} contrato(s) vencendo` },
+        context: { title: `Pipeline — ${brlCurto(abertos.reduce((s, l) => s + l.valor, 0))}`, subtitle: `${abertos.length} oportunidades · ${clientes.filter((c) => contratoVencendo(c)).length} ${qtd(clientes.filter((c) => contratoVencendo(c)).length, 'contrato', 'contratos')} vencendo` },
         action: { Icon: Plus, title: 'Nova oportunidade', subtitle: 'Empresa, contato e valor', onClick: () => irPara('pipeline/novo') },
       };
     }
@@ -72,7 +73,7 @@ function useContexto(dominio, irPara) {
     case 'equipe': {
       const pendentes = ausencias.filter((a) => a.status === 'pendente').length + reembolsos.filter((x) => x.status === 'pendente').length;
       return {
-        context: { title: `${colaboradores.filter((c) => c.ativo).length} pessoas`, subtitle: pendentes ? `${pendentes} pedido(s) esperando aprovação` : 'nenhum pedido pendente' },
+        context: { title: `${colaboradores.filter((c) => c.ativo).length} pessoas`, subtitle: pendentes ? `${pendentes} ${qtd(pendentes, 'pedido', 'pedidos')} esperando aprovação` : 'nenhum pedido pendente' },
         action: { Icon: UserPlus, title: 'Nova pessoa', subtitle: 'Nome, cargo e contato', onClick: () => irPara('pessoas/novo') },
       };
     }

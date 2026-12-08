@@ -16,6 +16,7 @@ import {
 import { ModalEtapa, ModalCard, ModalHistorico, ModalFiltros, itemDeHistorico, FILTROS_VAZIOS } from './ModaisQuadro.jsx';
 import BarraQuadroMovel from './BarraQuadroMovel.jsx';
 import { etapaLembrada, lembrarEtapa } from '../../neo/quadroMovelEtapa.js';
+import { qtd } from '../../dados/texto.js';
 
 /* GenericBoard do RainByte: quadro de um departamento, com
    colunas próprias (nome, limite, entrega), cards com
@@ -133,7 +134,7 @@ export default function QuadroGenerico({ quadro, nav, canal, onAviso, seletor, a
         const lista = cards.filter((c) => c.coluna_id === e.id);
         const visiveis = ordenar(lista.filter((c) => passa(c, col)));
         if (!visiveis.length) {
-          return <NcEmpty title="Nada aqui">{lista.length ? `${lista.length} escondido(s) pelos filtros.` : 'Use “Mover” num card de outra coluna, ou crie um card aqui.'}</NcEmpty>;
+          return <NcEmpty title="Nada aqui">{lista.length ? `${lista.length} ${qtd(lista.length, 'escondido', 'escondidos')} pelos filtros.` : 'Use “Mover” num card de outra coluna, ou crie um card aqui.'}</NcEmpty>;
         }
         return (
           <>
@@ -156,7 +157,7 @@ export default function QuadroGenerico({ quadro, nav, canal, onAviso, seletor, a
                 moverRotulo={`Mover ${c.titulo} para outra coluna`}
               />
             ))}
-            {visiveis.length < lista.length && <small>{lista.length - visiveis.length} escondido(s) pelos filtros</small>}
+            {visiveis.length < lista.length && <small>{lista.length - visiveis.length} {qtd(lista.length - visiveis.length, 'escondido', 'escondidos')} pelos filtros</small>}
           </>
         );
       }}
@@ -249,7 +250,7 @@ export default function QuadroGenerico({ quadro, nav, canal, onAviso, seletor, a
                   </div>
                   <div className="nc-col-body">
                     {visiveis.length === 0 ? (
-                      <NcEmpty title="Nada aqui">{lista.length ? `${lista.length} escondido(s) pelos filtros.` : 'Arraste um card para esta coluna.'}</NcEmpty>
+                      <NcEmpty title="Nada aqui">{lista.length ? `${lista.length} ${qtd(lista.length, 'escondido', 'escondidos')} pelos filtros.` : 'Arraste um card para esta coluna.'}</NcEmpty>
                     ) : (
                       visiveis.map((c) => (
                         <button
@@ -278,7 +279,7 @@ export default function QuadroGenerico({ quadro, nav, canal, onAviso, seletor, a
                         </button>
                       ))
                     )}
-                    {visiveis.length > 0 && visiveis.length < lista.length && <small>{lista.length - visiveis.length} escondido(s) pelos filtros</small>}
+                    {visiveis.length > 0 && visiveis.length < lista.length && <small>{lista.length - visiveis.length} {qtd(lista.length - visiveis.length, 'escondido', 'escondidos')} pelos filtros</small>}
                   </div>
                 </div>
               );
@@ -354,7 +355,7 @@ export default function QuadroGenerico({ quadro, nav, canal, onAviso, seletor, a
           description="Os cards da coluna de entrega saem do quadro e ficam no histórico, de onde podem voltar."
           fecharLabel="Não, deixar no quadro"
           acaoLabel="Sim, arquivar"
-          acao={() => { const r = arquivarCardsConcluidos(quadro); onAviso(r.motivo || `${r.n} card(s) arquivado(s) — veja no histórico.`); fechar(); }}
+          acao={() => { const r = arquivarCardsConcluidos(quadro); onAviso(r.motivo || `${r.n} ${qtd(r.n, 'card arquivado', 'cards arquivados')} — veja no histórico.`); fechar(); }}
           onClose={fechar}
         />
       )}

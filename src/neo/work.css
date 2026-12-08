@@ -252,6 +252,8 @@
 .nc-progress i { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--nc-success), var(--nc-success-strong)); }
 .nc-progress.blue i { background: linear-gradient(90deg, var(--nc-accent-hover), var(--nc-accent-solid)); }
 .nc-progress.gold i { background: linear-gradient(90deg, var(--nc-warning), var(--nc-warning)); }
+.nc-progress.orange i { background: linear-gradient(90deg, var(--nc-warning), var(--nc-warning)); }
+.nc-progress.coral i { background: linear-gradient(90deg, var(--nc-danger), var(--nc-danger-strong)); }
 
 /* ---------------------------------------------------------
    7. Quadro de tarefas
@@ -509,3 +511,10 @@
 .app-shell:not(.compacta) .nc-casas-painel .channel { min-height: 0; gap: 2px; padding: 4px 6px 8px; }
 .app-shell:not(.compacta) .nc-casas-painel .channel-label { font-size: clamp(14px, min(1.45vw, 2.3vh), 25px); text-align: center; }
 .nc-casas-painel.grade-app { padding: 4px 2px 18px; }
+
+/* Moldura expandida aplicada pela capacidade (notebook baixo, ver
+   main.jsx `expandidoEfetivo`): o título já está no cabeçalho, então
+   o palco não o repete. Ações que a tela pôs ao lado do título ficam. */
+.app-shell[data-layout-mode='expanded'] .nc-title > .nc-title-icon,
+.app-shell[data-layout-mode='expanded'] .nc-title > .nc-title-text { display: none; }
+.app-shell[data-layout-mode='expanded'] .nc-title:not(:has(> :not(.nc-title-icon):not(.nc-title-text))) { display: none; }

@@ -7,6 +7,7 @@ import { opColaboradores, opCadastro } from '../../app/opcoes.js';
 import { hojeBR, dataRelativa, cmpData, noMesAtual } from '../../dados/datas.js';
 import { pode, semPermissao, avisar } from './regras.js';
 import { contaPadrao } from '../financeiro/regras.js';
+import { qtd } from '../../dados/texto.js';
 
 /* Reembolsos (SolicitacoesView › Reembolsos do RainByte):
    pedido → aprovação (reembolso:aprovar) → vira conta a pagar no
@@ -69,7 +70,7 @@ const cfg = {
   chips: [{ id: 'meus', label: 'Só os meus', filtro: (r) => r.colaborador_id === CURRENT_USER.colaborador_id }],
   ordenar: cmpData('data'),
   metricas: (t) => [
-    { label: 'Para aprovar', value: brlCurto(t.filter((r) => r.status === 'pendente').reduce((s, r) => s + r.valor, 0)), hint: `${t.filter((r) => r.status === 'pendente').length} pedido(s)`, tone: 'orange' },
+    { label: 'Para aprovar', value: brlCurto(t.filter((r) => r.status === 'pendente').reduce((s, r) => s + r.valor, 0)), hint: `${t.filter((r) => r.status === 'pendente').length} ${qtd(t.filter((r) => r.status === 'pendente').length, 'pedido', 'pedidos')}`, tone: 'orange' },
     { label: 'A pagar', value: brlCurto(t.filter((r) => r.status === 'aprovado').reduce((s, r) => s + r.valor, 0)), hint: 'já aprovados', tone: 'blue' },
     { label: 'Pagos no mês', value: brlCurto(t.filter((r) => r.status === 'pago' && noMesAtual(r.pago_em || r.data)).reduce((s, r) => s + r.valor, 0)), hint: 'reembolsados', tone: 'green' },
     { label: 'Não aprovados', value: t.filter((r) => r.status === 'reprovado').length, hint: 'no histórico', tone: 'gray' },

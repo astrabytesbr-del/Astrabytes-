@@ -7,6 +7,7 @@ import { useCamadaVoltar } from '../neo/composicao.jsx';
 import { PAGINAS_HOME, DOMINIOS } from './catalogo.js';
 import { CURRENT_USER } from '../dados/store.js';
 import { saudacao } from '../dados/datas.js';
+import { qtd } from '../dados/texto.js';
 
 /* =========================================================
    SHELL MÓVEL — celular e tablet em pé (Fonte 38)
@@ -72,8 +73,8 @@ export function BotaoFlutuante({ acao }) {
 export function InicioCompacto({ resumo, onIr }) {
   const itens = PAGINAS_HOME.flat();
   const atalhos = [
-    { id: 'tarefas', rotulo: 'tarefas abertas', valor: resumo.abertas, alerta: resumo.atrasadas ? `${resumo.atrasadas} atrasada(s)` : null, Icon: KanbanSquare },
-    { id: 'atendimento', rotulo: 'conversas', valor: resumo.chamadosAbertos, alerta: resumo.mensagens ? `${resumo.mensagens} nova(s)` : null, Icon: Inbox },
+    { id: 'tarefas', rotulo: 'tarefas abertas', valor: resumo.abertas, alerta: resumo.atrasadas ? `${resumo.atrasadas} ${qtd(resumo.atrasadas, 'atrasada', 'atrasadas')}` : null, Icon: KanbanSquare },
+    { id: 'atendimento', rotulo: 'conversas', valor: resumo.chamadosAbertos, alerta: resumo.mensagens ? `${resumo.mensagens} ${qtd(resumo.mensagens, 'nova', 'novas')}` : null, Icon: Inbox },
     { id: resumo.proximaReuniao ? `agenda/${resumo.proximaReuniao.id}` : 'agenda', rotulo: resumo.proximaReuniao ? `próxima reunião` : 'reuniões hoje', valor: resumo.proximaReuniao ? resumo.proximaReuniao.hora : '—', alerta: resumo.proximaReuniao?.assunto || null, Icon: CalendarClock },
   ];
   return (

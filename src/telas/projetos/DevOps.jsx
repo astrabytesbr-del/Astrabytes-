@@ -7,6 +7,7 @@ import { precisaPerguntarDeploy, dispensarDeploy } from '../tarefas/regras.js';
 import { opColaboradores } from '../../app/opcoes.js';
 import { hojeBR, diasAte } from '../../dados/datas.js';
 import { pegar } from './comum.js';
+import { qtd } from '../../dados/texto.js';
 
 /* Código e CI/CD: repositórios, pull requests, execuções de
    pipeline e deploys. É SIMULADO — a integração real com o
@@ -112,7 +113,7 @@ const execucoes = {
   depende: ['repos', 'pulls', 'deploys', 'colaboradores'],
   metricas,
   nomePlural: 'execuções',
-  objetivo: (t) => `${t.filter((x) => x.status === 'falhou').length} falha(s) recente(s) · ${AVISO}`,
+  objetivo: (t) => `${t.filter((x) => x.status === 'falhou').length} ${qtd(t.filter((x) => x.status === 'falhou').length, 'falha recente', 'falhas recentes')} · ${AVISO}`,
   busca: (x) => `${x.codigo} ${x.apelido || ''} ${x.branch} ${nomeRepo(x.repo_id)} ${x.tags || ''}`,
   chips: [{ id: 'falhas', label: 'Só falhas', filtro: (x) => x.status === 'falhou' }],
   linha: (x) => ({
@@ -220,7 +221,7 @@ const semDeploy = (abrirLigar) => ({
   metricas,
   nomePlural: 'tarefas',
   base: precisaPerguntarDeploy,
-  objetivo: (t) => `${t.filter(precisaPerguntarDeploy).length} tarefa(s) pronta(s) sem deploy ligado. Ligue ao deploy que entregou ou marque que não precisa.`,
+  objetivo: (t) => `${t.filter(precisaPerguntarDeploy).length} ${qtd(t.filter(precisaPerguntarDeploy).length, 'tarefa pronta', 'tarefas prontas')} sem deploy ligado. Ligue ao deploy que entregou ou marque que não precisa.`,
   busca: (t) => `${t.codigo} ${t.titulo} ${nomeProjeto(t.projeto_id)}`,
   linha: (t) => ({
     lead: { iniciais: iniciais(t.responsavel_id) },

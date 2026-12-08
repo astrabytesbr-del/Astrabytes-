@@ -9,6 +9,7 @@ import { NcTexto, NcSwitch } from '../../neo/NcFields.jsx';
 import { baixarCsv } from '../../app/exportar.js';
 import { iniciaisDe, store, registrar } from '../../dados/store.js';
 import { euPosso } from './Usuarios.jsx';
+import { qtd } from '../../dados/texto.js';
 
 /* Auditoria (AuditoriaView do RainByte): quem fez o quê e quando,
    em linguagem humana. O store registra sozinho toda criação,
@@ -67,7 +68,7 @@ export function limparLogAntigo({ manual = false } = {}) {
   velhos.forEach((e) => store.remove('auditoria', e.id));
   sessoes.forEach((s) => store.remove('sessoes', s.id));
   const n = velhos.length + sessoes.length;
-  if (n) registrar({ categoria: 'sistema', acao: 'limpou_log', texto: `apagou ${n} evento(s) antigo(s) do log`, meta: { removidos: n, diasNav: r.nav, diasGer: r.geral, manual } });
+  if (n) registrar({ categoria: 'sistema', acao: 'limpou_log', texto: `apagou ${n} ${qtd(n, 'evento antigo', 'eventos antigos')} do log`, meta: { removidos: n, diasNav: r.nav, diasGer: r.geral, manual } });
   return n;
 }
 
@@ -146,7 +147,7 @@ function LimparAntigos({ onAviso, onIr }) {
           acao={() => {
             setAberto(false);
             const n = limparLogAntigo({ manual: true });
-            onAviso(n ? `${n} evento(s) antigo(s) apagado(s).` : 'Nada a apagar — nenhum evento passou do prazo.');
+            onAviso(n ? `${n} ${qtd(n, 'evento antigo apagado', 'eventos antigos apagados')}.` : 'Nada a apagar — nenhum evento passou do prazo.');
           }}
           onClose={() => setAberto(false)}
         />
@@ -234,7 +235,7 @@ const sessoes = {
   depende: [],
   nomePlural: 'sessões',
   layout: 'lista',
-  objetivo: (t) => `${t.filter((s) => s.status === 'ativa').length} sessão(ões) aberta(s) · ${t.length} no histórico`,
+  objetivo: (t) => `${t.filter((s) => s.status === 'ativa').length} ${qtd(t.filter((s) => s.status === 'ativa').length, 'sessão aberta', 'sessões abertas')} · ${t.length} no histórico`,
   placeholder: 'Buscar por pessoa ou dispositivo',
   busca: (s) => `${s.quem} ${s.dispositivo || ''}`,
   chips: [{ id: 'ativas', label: 'Abertas agora', filtro: (s) => s.status === 'ativa' }],

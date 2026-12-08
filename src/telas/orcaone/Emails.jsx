@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { RefreshCw, MailCheck, MailWarning, MailX, Ban, Send, TriangleAlert } from 'lucide-react';
+import { RefreshCw, MailCheck, MailWarning, MailX, Ban, Send, TriangleAlert, Gauge } from 'lucide-react';
 import {
   NcStage, NcScreenTitle, NcPanel, NcTabs, NcChip, NcSearch, NcSpacer, NcMetrics, NcMetric, NcSection, NcList, NcRow, NcTag,
   NcEmpty, NcNote, NcDock,
@@ -7,6 +7,8 @@ import {
 import { useConsultaOO, dataHoraBR, dataBR } from '../../integracoes/orcaoneAdmin.js';
 import { carregarEmailsResumo, carregarEmailsLog } from './CrescimentoDados.js';
 import { EstadoOrcaone } from './Estado.jsx';
+import UsoResend from './UsoResend.jsx';
+import { qtd } from '../../dados/texto.js';
 
 /* E-mails do OrcaOne: a pergunta é uma só — o e-mail está saindo?
    Orçamento enviado que o cliente nunca recebe é venda perdida
@@ -21,6 +23,7 @@ const SILENCIO_HORAS = 12;
 const ABAS = [
   { id: 'envios', label: 'Envios', Icon: Send },
   { id: 'bloqueados', label: 'Endereços bloqueados', Icon: Ban },
+  { id: 'uso', label: 'Uso e custo', Icon: Gauge },
 ];
 const FILTROS = [
   { id: '', label: 'Tudo' },
@@ -42,8 +45,8 @@ function horasDesde(iso) {
 }
 function tempo(h) {
   if (h < 1) return 'menos de 1 hora';
-  if (h < 48) return `${Math.floor(h)} hora(s)`;
-  return `${Math.floor(h / 24)} dia(s)`;
+  if (h < 48) return `${Math.floor(h)} ${qtd(Math.floor(h), 'hora', 'horas')}`;
+  return `${Math.floor(h / 24)} ${qtd(Math.floor(h / 24), 'dia', 'dias')}`;
 }
 
 export default function EmailsOO({ nav, onIr, onAviso, canal }) {
@@ -74,7 +77,7 @@ export default function EmailsOO({ nav, onIr, onAviso, canal }) {
             <>
               <NcTabs tabs={ABAS} active={aba} onChange={setAba} label="Seções dos e-mails" />
               <NcSpacer />
-              <NcSearch value={busca} onChange={setBusca} placeholder={aba === 'envios' ? 'Buscar por tipo, domínio ou erro' : 'Buscar por domínio ou motivo'} label="Buscar e-mails" />
+              {aba !== 'uso' && <NcSearch value={busca} onChange={setBusca} placeholder={aba === 'envios' ? 'Buscar por tipo, domínio ou erro' : 'Buscar por domínio ou motivo'} label="Buscar e-mails" />}
             </>
           )}
         >
@@ -125,6 +128,8 @@ export default function EmailsOO({ nav, onIr, onAviso, canal }) {
                 </NcSection>
               )}
 
+              {aba === 'uso' && <UsoResend onAviso={onAviso} />}
+
               {aba === 'bloqueados' && (
                 <NcSection title="Endereços bloqueados">
                   {r.erroBloqueados ? <NcEmpty Icon={TriangleAlert} title="Não deu para ler os bloqueados">{r.erroBloqueados}</NcEmpty>
@@ -151,7 +156,7 @@ export default function EmailsOO({ nav, onIr, onAviso, canal }) {
         context={{
           Icon: silencio ? MailWarning : MailCheck,
           title: r ? (silencio ? 'E-mail parado' : `${r.enviados24} e-mail(s) em 24 h`) : 'E-mails do OrcaOne',
-          subtitle: r ? `${r.falhas24} falha(s) em 24 h · ${r.dlqTotal} sem entrega` : 'lendo…',
+          subtitle: r ? `${r.falhas24} ${qtd(r.falhas24, 'falha', 'falhas')} em 24 h · ${r.dlqTotal} sem entrega` : 'lendo…',
         }}
         action={{
           Icon: RefreshCw, title: 'Atualizar', subtitle: 'Lê a entrega agora',

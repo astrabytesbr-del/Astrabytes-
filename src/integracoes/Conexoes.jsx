@@ -15,6 +15,7 @@ import { LogIn, LogOut } from 'lucide-react';
 import {
   orcaoneReady, useOrcaone, ROTULO_OO, entrarOrcaone, sairOrcaone, sincronizarOrcaone, rotinaLenta, EMAIL_PADRAO_OO,
 } from './orcaone.js';
+import { qtd } from '../dados/texto.js';
 
 /* Peças de interface das integrações. Só componentes Neo —
    nenhuma medida ou cor aqui; o QR usa .nc-qr (neo/app.css). */
@@ -220,7 +221,7 @@ function PainelOrcaone({ onAviso }) {
         <SinalOrcaone />{' '}
         {conexao === 'open' && (
           <>
-            <NcButton size="sm" variant="quiet" Icon={RefreshCw} onClick={() => sincronizarOrcaone().then(async (n) => { const a = await rotinaLenta(); onAviso([n ? `${n} mensagem(ns) nova(s)` : 'Chamados em dia', a ? `${a} alerta(s) de cancelamento viraram tarefa` : ''].filter(Boolean).join(' · ') + '.'); })}>Sincronizar</NcButton>
+            <NcButton size="sm" variant="quiet" Icon={RefreshCw} onClick={() => sincronizarOrcaone().then(async (n) => { const a = await rotinaLenta(); onAviso([n ? `${n} mensagem(ns) nova(s)` : 'Chamados em dia', a ? `${a} ${qtd(a, 'alerta', 'alertas')} de cancelamento viraram tarefa` : ''].filter(Boolean).join(' · ') + '.'); })}>Sincronizar</NcButton>
             <NcButton size="sm" variant="quiet" Icon={LogOut} onClick={() => sairOrcaone().then(() => onAviso('Saiu do OrcaOne.'))}>Sair</NcButton>
           </>
         )}

@@ -6,6 +6,7 @@ import {
 import { useDadoOrcaone, carregarLgpd, prazoLgpd, PRAZO_LGPD_DIAS } from '../../integracoes/orcaoneNegocio.js';
 import { useCollection } from '../../dados/store.js';
 import { EstadoOrcaone } from './Estado.jsx';
+import { qtd } from '../../dados/texto.js';
 
 /* Pedidos LGPD dos assinantes: exclusão de dados e exportação.
    Pedido aberto vira tarefa com prazo e dono; a tarefa fecha
@@ -27,7 +28,7 @@ export default function LgpdOrcaone({ nav, onIr, onAviso, canal }) {
   return (
     <>
       <NcStage>
-        <NcScreenTitle Icon={canal.Icon} tone={canal.tone} title="Pedidos LGPD" subtitle={r ? `${abertos.length} aberto(s) · ${vencidos.length} fora do prazo de ${PRAZO_LGPD_DIAS} dias` : 'Exclusão e exportação de dados dos assinantes'} />
+        <NcScreenTitle Icon={canal.Icon} tone={canal.tone} title="Pedidos LGPD" subtitle={r ? `${abertos.length} ${qtd(abertos.length, 'aberto', 'abertos')} · ${vencidos.length} fora do prazo de ${PRAZO_LGPD_DIAS} dias` : 'Exclusão e exportação de dados dos assinantes'} />
         <NcPanel>
           {EstadoOrcaone({ d, area: 'conformidade', onIr }) || (
             <>
@@ -64,7 +65,7 @@ export default function LgpdOrcaone({ nav, onIr, onAviso, canal }) {
       </NcStage>
       <NcDock
         nav={nav}
-        context={{ Icon: ShieldCheck, title: r ? `${abertos.length} pedido(s) aberto(s)` : 'Pedidos LGPD', subtitle: r ? `${vencidos.length} fora do prazo` : 'lendo…' }}
+        context={{ Icon: ShieldCheck, title: r ? `${abertos.length} ${qtd(abertos.length, 'pedido aberto', 'pedidos abertos')}` : 'Pedidos LGPD', subtitle: r ? `${vencidos.length} fora do prazo` : 'lendo…' }}
         action={{ Icon: RefreshCw, title: 'Atualizar', subtitle: 'Lê os pedidos agora', onClick: () => d.recarregar().then(() => onAviso('Pedidos atualizados.')) }}
       />
     </>

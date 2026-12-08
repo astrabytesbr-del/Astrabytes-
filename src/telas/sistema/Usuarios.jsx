@@ -6,6 +6,7 @@ import { NcCheckbox } from '../../neo/NcFields.jsx';
 import { store, nomeColaborador, iniciaisDe, CURRENT_USER } from '../../dados/store.js';
 import { opColaboradores } from '../../app/opcoes.js';
 import { paiDe } from '../../app/catalogo.js';
+import { qtd } from '../../dados/texto.js';
 
 /* Usuários e permissões (UsuariosView do RainByte): quem entra
    no sistema e o que cada papel pode fazer.
@@ -287,7 +288,7 @@ export const cfgPapeis = {
   linha: (p) => ({
     lead: { Icon: ShieldCheck, tone: temTudo(p) ? 'purple' : 'blue' },
     titulo: p.nome,
-    sub: `${p.descricao || 'Sem descrição'} · ${store.list('usuarios').filter((u) => u.papel_id === p.id).length} usuário(s)`,
+    sub: `${p.descricao || 'Sem descrição'} · ${store.list('usuarios').filter((u) => u.papel_id === p.id).length} ${qtd(store.list('usuarios').filter((u) => u.papel_id === p.id).length, 'usuário', 'usuários')}`,
     tags: [{ texto: temTudo(p) ? 'Tudo' : `${p.permissoes.length} permissões`, tone: temTudo(p) ? 'purple' : 'gray' }],
   }),
   detalhe: (p) => [['Papel', p.nome], ['Para quem', p.descricao], ['Usuários', store.list('usuarios').filter((u) => u.papel_id === p.id).map((u) => u.nome).join(', ') || 'ninguém ainda']],

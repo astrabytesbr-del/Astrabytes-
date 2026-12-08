@@ -10,6 +10,7 @@ import {
   orcaoneReady, useOrcaone, fichaDaConta, contaPorEmail, ajustarTrial, mudarPlano, suspenderConta,
   enviarEmailConta, registrarAcao,
 } from './orcaone.js';
+import { qtd } from '../dados/texto.js';
 
 /* =========================================================
    CONTA NO ORCAONE — a ficha do assinante dentro do RainByte
@@ -51,7 +52,7 @@ export function resumoDaConta(f) {
   const st = f.stats || {};
   const limite = st.free_plan_limit || 5;
   const noLimite = !pro && !trialAtivo && (st.quotes_this_cycle || 0) >= limite;
-  const uso = pro || trialAtivo ? [`${st.quotes_this_cycle || 0} orçamento(s) no mês`, 'gray']
+  const uso = pro || trialAtivo ? [`${st.quotes_this_cycle || 0} ${qtd(st.quotes_this_cycle || 0, 'orçamento', 'orçamentos')} no mês`, 'gray']
     : [`${st.quotes_this_cycle || 0} de ${limite} orçamentos no mês`, noLimite ? 'coral' : 'gray'];
   return { plano, teste, uso, ultimoUso: haQuanto(st.last_activity_at), pro, trialAtivo, suspensa, noLimite };
 }

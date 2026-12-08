@@ -10,6 +10,7 @@ import {
   pode, PERM, SEM_PERMISSAO, contaPadrao, formaPadrao, opCategorias, opContas, opFormas, lancarComParcelas, somarMeses, ativos,
 } from '../../telas/financeiro/regras.js';
 import { valorDe, reais, dividir, erroData } from './comum.js';
+import { qtd } from '../../dados/texto.js';
 
 /* =========================================================
    NOVA COBRANÇA GUIADA — avulsa, parcelada ou assinatura
@@ -92,7 +93,7 @@ export const fluxoNovaCobranca = {
             {s && (
               <p className="nc-note">
                 Hoje ele tem {reais(s.aberto)} em aberto{s.vencidos ? '' : ' e nada vencido'}.{' '}
-                {s.vencidos > 0 && <NcTag tone="coral" dot>{s.vencidos} título(s) vencido(s) · {reais(s.valorVencido)}</NcTag>}
+                {s.vencidos > 0 && <NcTag tone="coral" dot>{s.vencidos} {qtd(s.vencidos, 'título vencido', 'títulos vencidos')} · {reais(s.valorVencido)}</NcTag>}
               </p>
             )}
           </>
@@ -179,7 +180,7 @@ export const fluxoNovaCobranca = {
     const s = d.cliente_id ? situacaoDoCliente(d.cliente_id) : null;
     const cli = d.cliente_id && store.get('clientes', d.cliente_id);
     return [
-      s?.vencidos && `${nomeCliente(d.cliente_id)} tem ${s.vencidos} título(s) vencido(s), somando ${reais(s.valorVencido)}.`,
+      s?.vencidos && `${nomeCliente(d.cliente_id)} tem ${s.vencidos} ${qtd(s.vencidos, 'título vencido', 'títulos vencidos')}, somando ${reais(s.valorVencido)}.`,
       cli?.status === 'prospect' && 'Esse cliente ainda está “em negociação”.',
       d.vencimento && diasAte(d.vencimento) < 0 && 'O primeiro vencimento já passou: o título nasce vencido.',
     ].filter(Boolean);

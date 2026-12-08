@@ -5,6 +5,7 @@ import { OPT_OUT_PADRAO } from '../suporte/automacoes.js';
 import {
   L, lerDataRelatorio, duracaoLegivel, dataHora, soData, iso, idPorNome, pct, media, contarPor, barras, barrasDasLinhas,
 } from './relatoriosBase.js';
+import { qtd } from '../../dados/texto.js';
 
 /* =========================================================
    RELATÓRIOS DO ATENDIMENTO — mensagens, prazos e robô
@@ -91,9 +92,9 @@ export function relatoriosAtendimento() {
       data: (r) => r._quando, pessoa: (r) => r.autor || r.responsavel_id, linhas: () => falasRicas(),
       colunas: [{ rotulo: 'Quando', valor: (f) => dataHora(f._quando) }, { rotulo: 'Atendimento', valor: 'codigo' }, { rotulo: 'Cliente', valor: 'cliente' },
         { rotulo: 'Canal', valor: 'canal' }, { rotulo: 'De quem', valor: (f) => DE_QUEM[f.de] || f.de }, { rotulo: 'Atendente', valor: (f) => (f.autor ? nomeColaborador(f.autor) : '') },
-        { rotulo: 'Envio', valor: envioDe }, { rotulo: 'Mensagem', valor: (f) => f.texto || (f.anexos?.length ? `[${f.anexos.length} anexo(s)]` : '') }],
+        { rotulo: 'Envio', valor: envioDe }, { rotulo: 'Mensagem', valor: (f) => f.texto || (f.anexos?.length ? `[${f.anexos.length} ${qtd(f.anexos.length, 'anexo', 'anexos')}]` : '') }],
       resumo: (ls) => [
-        { rotulo: 'Mensagens', valor: ls.length, dica: `${new Set(ls.map((f) => f.chamado_id)).size} atendimento(s)` },
+        { rotulo: 'Mensagens', valor: ls.length, dica: `${new Set(ls.map((f) => f.chamado_id)).size} ${qtd(new Set(ls.map((f) => f.chamado_id)).size, 'atendimento', 'atendimentos')}` },
         { rotulo: 'Do cliente', valor: ls.filter((f) => f.de === 'deles').length, dica: 'recebidas' },
         { rotulo: 'Nossas', valor: ls.filter((f) => f.de === 'nossa').length, dica: `${ls.filter((f) => f.de === 'bot').length} do robô · ${ls.filter((f) => f.de === 'nota').length} notas` },
         { rotulo: 'Falharam', valor: ls.filter((f) => f.envio === 'falhou').length, dica: 'não chegaram ao cliente' },
@@ -121,7 +122,7 @@ export function relatoriosAtendimento() {
         const total = ls.reduce((s, d) => s + d.total, 0);
         const pico = [...ls].sort((a, b) => b.total - a.total)[0];
         return [
-          { rotulo: 'Mensagens', valor: total, dica: `em ${ls.length} dia(s)` },
+          { rotulo: 'Mensagens', valor: total, dica: `em ${ls.length} ${qtd(ls.length, 'dia', 'dias')}` },
           { rotulo: 'Média por dia', valor: Math.round(total / Math.max(ls.length, 1)), dica: 'nos dias com conversa' },
           { rotulo: 'Dia mais cheio', valor: pico?.dia || '—', dica: pico ? `${pico.total} mensagens` : '' },
           { rotulo: 'Pelo WhatsApp', valor: pct(ls.reduce((s, d) => s + d.whatsapp, 0), total), dica: 'do total' },
@@ -144,7 +145,7 @@ export function relatoriosAtendimento() {
         const comResp = ls.filter((c) => c.msPrimeira != null);
         const avaliados = ls.filter((c) => c.noPrazo === 'sim' || String(c.noPrazo).startsWith('não'));
         return [
-          { rotulo: 'Primeira resposta', valor: duracaoLegivel(media(comResp.map((c) => c.msPrimeira))), dica: `média de ${comResp.length} atendimento(s)` },
+          { rotulo: 'Primeira resposta', valor: duracaoLegivel(media(comResp.map((c) => c.msPrimeira))), dica: `média de ${comResp.length} ${qtd(comResp.length, 'atendimento', 'atendimentos')}` },
           { rotulo: 'Dentro do prazo', valor: pct(avaliados.filter((c) => c.noPrazo === 'sim').length, avaliados.length), dica: 'da primeira resposta' },
           { rotulo: 'Até resolver', valor: duracaoLegivel(media(ls.filter((c) => c.msResolver != null).map((c) => c.msResolver))), dica: 'média dos resolvidos' },
           { rotulo: 'Sem resposta', valor: ls.filter((c) => String(c.noPrazo).includes('sem resposta') || c.noPrazo === 'aguardando').length, dica: 'ainda esperando a gente' },
@@ -178,7 +179,7 @@ export function relatoriosAtendimento() {
       colunas: [{ rotulo: 'Quando', valor: (f) => dataHora(f._quando) }, { rotulo: 'Atendimento', valor: 'codigo' }, { rotulo: 'Cliente', valor: 'cliente' },
         { rotulo: 'Quem escreveu', valor: (f) => (f.autor ? nomeColaborador(f.autor) : 'Sistema') }, { rotulo: 'Nota', valor: 'texto' }],
       resumo: (ls) => [
-        { rotulo: 'Notas', valor: ls.length, dica: `${new Set(ls.map((f) => f.chamado_id)).size} atendimento(s)` },
+        { rotulo: 'Notas', valor: ls.length, dica: `${new Set(ls.map((f) => f.chamado_id)).size} ${qtd(new Set(ls.map((f) => f.chamado_id)).size, 'atendimento', 'atendimentos')}` },
         { rotulo: 'Transferências', valor: ls.filter((f) => /transferido/i.test(f.texto || '')).length, dica: 'passou para outra pessoa' },
       ],
       grafico: (ls) => barras('Notas por pessoa', contarPor(ls, (f) => (f.autor ? nomeColaborador(f.autor) : 'Sistema'))) },
@@ -199,7 +200,7 @@ export function relatoriosAtendimento() {
       colunas: [{ rotulo: 'Quando', valor: (f) => dataHora(f._quando) }, { rotulo: 'Atendimento', valor: 'codigo' }, { rotulo: 'Cliente', valor: 'cliente' },
         { rotulo: 'Canal', valor: 'canal' }, { rotulo: 'Tipo', valor: 'tipo' }, { rotulo: 'Envio', valor: envioDe }, { rotulo: 'Mensagem', valor: 'texto' }],
       resumo: (ls) => [
-        { rotulo: 'Automáticas', valor: ls.length, dica: `${new Set(ls.map((f) => f.chamado_id)).size} atendimento(s)` },
+        { rotulo: 'Automáticas', valor: ls.length, dica: `${new Set(ls.map((f) => f.chamado_id)).size} ${qtd(new Set(ls.map((f) => f.chamado_id)).size, 'atendimento', 'atendimentos')}` },
         { rotulo: 'Fora do expediente', valor: ls.filter((f) => f.tipo === 'Fora do expediente').length, dica: 'avisos de horário' },
         { rotulo: 'Triagem do robô', valor: ls.filter((f) => f.tipo === 'Triagem do robô').length, dica: 'perguntas do menu' },
         { rotulo: 'Falharam', valor: ls.filter((f) => f.envio === 'falhou').length, dica: 'não chegaram' },
@@ -266,7 +267,7 @@ export function relatoriosAtendimento() {
         const total = doPrimeiro.reduce((s, r) => s + r.total, 0);
         return [
           { rotulo: 'Atendimentos', valor: total, dica: 'no período' },
-          { rotulo: `Mais comum (${String(g || '').toLowerCase()})`, valor: doPrimeiro[0]?.valor || '—', dica: doPrimeiro[0] ? `${doPrimeiro[0].total} atendimento(s)` : '' },
+          { rotulo: `Mais comum (${String(g || '').toLowerCase()})`, valor: doPrimeiro[0]?.valor || '—', dica: doPrimeiro[0] ? `${doPrimeiro[0].total} ${qtd(doPrimeiro[0].total, 'atendimento', 'atendimentos')}` : '' },
           { rotulo: 'Em aberto', valor: doPrimeiro.reduce((s, r) => s + r.abertos, 0), dica: 'ainda não resolvidos' },
         ];
       },

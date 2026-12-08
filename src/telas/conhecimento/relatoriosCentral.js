@@ -5,6 +5,7 @@ import { L, dinheiro, barras, barrasDasLinhas, contarPor } from './relatoriosBas
 import { relatoriosAtendimento } from './relatoriosAtendimento.js';
 import { relatoriosAcessos } from './relatoriosAcessos.js';
 import { relatoriosEquipe } from './relatoriosEquipe.js';
+import { qtd } from '../../dados/texto.js';
 
 // As telas importam os helpers daqui (contrato antigo); a casa deles é relatoriosBase.js.
 export {
@@ -219,7 +220,7 @@ const EXTRAS = {
   'resp-devops': { grafico: barrasDasLinhas('Deploys por responsável', 'responsavel', 'deploys') },
   wip: { grafico: barrasDasLinhas('Tarefas por etapa', 'etapa', 'total') },
   horas: {
-    resumo: (ls) => [{ rotulo: 'Horas', valor: `${soma(ls, (h) => h.horas).toLocaleString('pt-BR')} h`, dica: `${ls.length} apontamento(s)` }],
+    resumo: (ls) => [{ rotulo: 'Horas', valor: `${soma(ls, (h) => h.horas).toLocaleString('pt-BR')} h`, dica: `${ls.length} ${qtd(ls.length, 'apontamento', 'apontamentos')}` }],
     grafico: (ls) => barras('Horas por pessoa', [...ls.reduce((m, h) => m.set(nomeColaborador(h.colaborador_id), (m.get(nomeColaborador(h.colaborador_id)) || 0) + Number(h.horas || 0)), new Map())].map(([rotulo, valor]) => ({ rotulo, valor })).sort((a, b) => b.valor - a.valor)),
   },
 };

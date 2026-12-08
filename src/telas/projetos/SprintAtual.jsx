@@ -10,6 +10,7 @@ import { ModalDeployTarefa } from '../tarefas/ModalDeploy.jsx';
 import { ESTADOS_SPRINT, numerosDaSprint } from './Sprints.jsx';
 import { lerBR, paraBR, diasAte, quando } from '../../dados/datas.js';
 import { TONS_PRIORIDADE, NOMES_PRIORIDADE } from '../../app/ModalTarefa.jsx';
+import { qtd } from '../../dados/texto.js';
 
 /* Sprint atual: a execução. O burndown compara o que falta
    (pontos ainda abertos, dia a dia, pela data de conclusão das
@@ -109,7 +110,7 @@ export default function SprintAtual({ nav, onAviso, onIr, canal }) {
           <NcMetrics>
             <NcMetric label="Comprometido" value={`${total} pts`} hint={`${ts.length} tarefas na sprint`} tone="purple" />
             <NcMetric label="Concluído" value={`${feitos} pts`} hint={`${prontas.length} tarefas prontas · ${pct}%`} tone="green" />
-            <NcMetric label="Restante" value={`${total - feitos} pts`} hint={faltam != null ? `faltam ${Math.max(0, faltam)} dia(s)${atraso > 0 ? ` · ${atraso} pts atrás do ideal` : ''}` : 'sem data de fim'} tone={total - feitos > 0 ? 'orange' : 'green'} />
+            <NcMetric label="Restante" value={`${total - feitos} pts`} hint={faltam != null ? `faltam ${Math.max(0, faltam)} ${qtd(Math.max(0, faltam), 'dia', 'dias')}${atraso > 0 ? ` · ${atraso} pts atrás do ideal` : ''}` : 'sem data de fim'} tone={total - feitos > 0 ? 'orange' : 'green'} />
             <NcMetric label="Capacidade sugerida" value={`${capacidade} pts`} hint="velocidade média das sprints encerradas" tone="blue" />
           </NcMetrics>
 

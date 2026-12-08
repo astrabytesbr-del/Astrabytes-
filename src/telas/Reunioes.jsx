@@ -17,6 +17,7 @@ import { SalaDeVideo } from '../integracoes/Reuniao.jsx';
 import { avisar, minutos, rotuloDuracao, fimDe } from './equipe/regras.js';
 import { MODELOS, RECORRENCIAS, OCORRENCIAS, rotuloRecorrencia } from './reunioes/modelos.js';
 import { ESTADOS_DECISAO } from './reunioes/Decisoes.jsx';
+import { qtd } from '../dados/texto.js';
 
 /* Agenda do time (MeetingsView do RainByte).
 
@@ -305,7 +306,7 @@ export default function Reunioes({ nav, onAviso, onIr, canal, param }) {
             <NcMetrics>
               <NcMetric label="Neste mês" value={reunioes.filter((r) => noMesAtual(r.data)).length} hint="reuniões na agenda" tone="blue" />
               <NcMetric label="Agendadas" value={conta('agendada') + conta('andamento')} hint="ainda vão acontecer" tone="purple" />
-              <NcMetric label="Aconteceram" value={conta('concluida')} hint={`${conta('cancelada')} cancelada(s)`} tone="green" />
+              <NcMetric label="Aconteceram" value={conta('concluida')} hint={`${conta('cancelada')} ${qtd(conta('cancelada'), 'cancelada', 'canceladas')}`} tone="green" />
               <NcMetric label="Horas de reunião" value={rotuloDuracao(horasTotais)} hint="sem contar as canceladas" tone="orange" />
             </NcMetrics>
           </div>
@@ -322,7 +323,7 @@ export default function Reunioes({ nav, onAviso, onIr, canal, param }) {
                       <span className="nc-row-time">{r.hora}</span>
                       <span className="nc-row-main">
                         <strong>{r.assunto}</strong>
-                        <small>{r.data} · {quando(r.data)} · {nomeColaborador(r.organizador_id)} · {(r.participantes || []).length} pessoa(s)</small>
+                        <small>{r.data} · {quando(r.data)} · {nomeColaborador(r.organizador_id)} · {(r.participantes || []).length} {qtd((r.participantes || []).length, 'pessoa', 'pessoas')}</small>
                       </span>
                       <span className="nc-row-side">
                         {r.recorrencia && r.recorrencia !== 'nao' && <NcTag tone="gray">{rotuloRecorrencia(r.recorrencia)}</NcTag>}

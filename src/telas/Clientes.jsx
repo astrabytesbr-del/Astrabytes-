@@ -20,6 +20,7 @@ import { euPosso } from './sistema/Usuarios.jsx';
 import { estadoDe } from './suporte/chamado.js';
 import { estadoContrato } from './comercial/Contratos.jsx';
 import BotaoFluxo, { SugestaoFluxo } from '../app/fluxos/BotaoFluxo.jsx';
+import { qtd } from '../dados/texto.js';
 
 /* Cadastro de clientes: lista à esquerda, ficha à direita com
    tudo que liga o cliente ao resto do sistema — cobranças,
@@ -127,7 +128,7 @@ export default function Clientes({ nav, onVoltar, onAviso, onIr, canal, param })
       { rotulo: 'Telefone', valor: (c) => formatarTel(c.telefone || '') }, { rotulo: 'Situação', valor: (c) => (STATUS[c.status] || STATUS.ativo)[0] },
       { rotulo: 'Fim do contrato', valor: (c) => c.contrato_fim || '' },
     ], filtrados);
-    onAviso(`${filtrados.length} cliente(s) exportado(s).`);
+    onAviso(`${filtrados.length} ${qtd(filtrados.length, 'cliente exportado', 'clientes exportados')}.`);
   }
 
   function abrirNovo() {
@@ -419,7 +420,7 @@ export default function Clientes({ nav, onVoltar, onAviso, onIr, canal, param })
             title={`Apagar ${apagar.nome} do cadastro?`}
             description={
               cobrancas.length
-                ? `Ele tem ${cobrancas.length} cobrança(s). Elas continuam registradas, mas sem cliente ligado. Isso não volta atrás.`
+                ? `Ele tem ${cobrancas.length} ${qtd(cobrancas.length, 'cobrança', 'cobranças')}. Elas continuam registradas, mas sem cliente ligado. Isso não volta atrás.`
                 : 'Ele sai da lista e dos relatórios. Isso não volta atrás.'
             }
             fecharLabel="Não, manter o cliente"

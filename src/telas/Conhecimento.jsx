@@ -9,9 +9,11 @@ import {
 import { NcTexto, NcTextoLongo, NcSegmentado } from '../neo/NcFields.jsx';
 import { NcDropzone, NcAnexo } from '../neo/NcFiles.jsx';
 import { useCollection, store, nomeColaborador, CURRENT_USER } from '../dados/store.js';
+import { guardarArquivo, temArquivo, verArquivo, guardaArquivos, LIMITE_LOCAL } from '../dados/arquivos.js';
 import { hojeBR, quando, chaveBR } from '../dados/datas.js';
 import { nomesDoCadastro } from './sistema/Cadastros.jsx';
 import CadastroSelect from './sistema/CadastroSelect.jsx';
+import { qtd } from '../dados/texto.js';
 
 /* Base de conhecimento (KnowledgeView do RainByte): o que o time
    já aprendeu, escrito uma vez. Abas por recorte (populares,
@@ -47,6 +49,7 @@ export default function Conhecimento({ nav, onAviso, onIr, canal, param }) {
   const [aberto, setAberto] = useState(ehNovo ? null : (param || null));
   const [editando, setEditando] = useState(ehNovo ? 'novo' : null);
   const [form, setForm] = useState(VAZIO);
+  const [salvando, setSalvando] = useState(false);
   const [tentou, setTentou] = useState(false);
   const [apagar, setApagar] = useState(null);
 
@@ -90,16 +93,27 @@ export default function Conhecimento({ nav, onAviso, onIr, canal, param }) {
   const linksValidos = (form.links || []).filter((l) => (l.url || '').trim());
 
   // Como no original, só o título é obrigatório (o texto pode vir depois).
-  function salvar() {
+  async function salvar() {
     setTentou(true);
-    if (!form.titulo.trim()) return;
+    if (!form.titulo.trim() || salvando) return;
+    // Anexo novo: o arquivo vai para o Storage antes de o artigo ser gravado.
+    let anexos;
+    try {
+      setSalvando(true);
+      anexos = await Promise.all((form.anexos || []).map((ax) => (ax._arquivo ? guardarArquivo('conhecimento', ax._arquivo) : ax)));
+    } catch (e) {
+      onAviso(e.message);
+      return;
+    } finally {
+      setSalvando(false);
+    }
     const dados = {
       titulo: form.titulo.trim(),
       categoria: form.categoria || 'Geral',
       tipo: form.tipo,
       conteudo: form.conteudo,
       links: linksValidos.map((l) => ({ titulo: (l.titulo || '').trim(), url: /^https?:\/\//i.test(l.url.trim()) ? l.url.trim() : `https://${l.url.trim()}` })),
-      anexos: form.anexos || [],
+      anexos,
       status: form.status,
     };
     if (editando === 'novo') {
@@ -191,8 +205,8 @@ export default function Conhecimento({ nav, onAviso, onIr, canal, param }) {
                         <strong>{a.titulo}</strong>
                         <small>
                           {a.codigo} · {a.tipo} · {nomeColaborador(a.autor_id)} · {a.visualizacoes || 0} leituras
-                          {(a.links || []).length ? ` · ${a.links.length} link(s)` : ''}
-                          {(a.anexos || []).length ? ` · ${a.anexos.length} anexo(s)` : ''}
+                          {(a.links || []).length ? ` · ${a.links.length} ${qtd(a.links.length, 'link', 'links')}` : ''}
+                          {(a.anexos || []).length ? ` · ${a.anexos.length} ${qtd(a.anexos.length, 'anexo', 'anexos')}` : ''}
                         </small>
                       </span>
                       <span className="nc-row-side">
@@ -239,7 +253,7 @@ export default function Conhecimento({ nav, onAviso, onIr, canal, param }) {
                           key={ax.nome}
                           nome={ax.nome}
                           tamanho={ax.tamanho}
-                          onBaixar={ax.url ? () => window.open(ax.url, '_blank', 'noopener,noreferrer') : undefined}
+                          onBaixar={temArquivo(ax) ? () => verArquivo(ax).catch((e) => onAviso(e.message)) : undefined}
                         />
                       ))}
                     </NcSection>
@@ -266,8 +280,9 @@ export default function Conhecimento({ nav, onAviso, onIr, canal, param }) {
           title={editando === 'novo' ? 'O que você quer ensinar?' : 'Editar artigo'}
           description="Escreva como explicaria para alguém que chegou ontem."
           fecharLabel="Cancelar"
-          acaoLabel={editando !== 'novo' ? 'Salvar alterações' : form.status === 'rascunho' ? 'Guardar rascunho' : 'Publicar'}
+          acaoLabel={salvando ? 'Guardando os anexos…' : editando !== 'novo' ? 'Salvar alterações' : form.status === 'rascunho' ? 'Guardar rascunho' : 'Publicar'}
           acao={salvar}
+          acaoDisabled={salvando}
           onClose={() => setEditando(null)}
         >
           <NcTexto label="Qual é o título?" value={form.titulo} onChange={muda('titulo')} erro={tentou && !form.titulo.trim() ? 'Dê um título.' : null} autoFocus />
@@ -302,15 +317,18 @@ export default function Conhecimento({ nav, onAviso, onIr, canal, param }) {
             onArquivos={(arquivos) => {
               const grandes = arquivos.filter((f) => f.size > 50 * 1024 * 1024);
               if (grandes.length) onAviso(`${grandes.map((f) => f.name).join(', ')} passa de 50 MB.`);
-              const ok = arquivos.filter((f) => f.size <= 50 * 1024 * 1024).map((f) => ({ nome: f.name, tamanho: f.size, tipo: f.type }));
+              const limite = guardaArquivos() ? 50 * 1024 * 1024 : LIMITE_LOCAL;
+              const cabem = arquivos.filter((f) => f.size <= 50 * 1024 * 1024);
+              if (cabem.some((f) => f.size > limite)) onAviso('Sem o banco conectado, só cabem arquivos de até 2 MB.');
+              const ok = cabem.filter((f) => f.size <= limite).map((f) => ({ nome: f.name, tamanho: f.size, tipo: f.type, _arquivo: f }));
               setForm((f) => ({ ...f, anexos: [...(f.anexos || []), ...ok] }));
             }}
           />
           {(form.anexos || []).map((ax, i) => (
             <NcAnexo key={`${ax.nome}${i}`} nome={ax.nome} tamanho={ax.tamanho} estado="selecionado" onRemover={() => setForm((f) => ({ ...f, anexos: f.anexos.filter((_, j) => j !== i) }))} />
           ))}
-          {(form.anexos || []).some((ax) => !ax.url) && (
-            <span className="nc-label">O anexo fica registrado no artigo; o arquivo em si vai para o Storage do Supabase quando o armazenamento estiver ligado.</span>
+          {(form.anexos || []).some((ax) => !ax._arquivo && !temArquivo(ax)) && (
+            <span className="nc-label">Anexo registrado sem o arquivo (de antes do armazenamento): tire e anexe de novo para poder enviar pelos Atalhos do atendimento.</span>
           )}
 
           <NcSegmentado

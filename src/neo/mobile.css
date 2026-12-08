@@ -255,10 +255,11 @@ body:has(.app-shell.compacta) {
 
 /* Barra da tela no celular: na LISTA ficam busca/abas/filtros; no
    DETALHE ficam só os botões do registro (Editar, Apagar…). */
-.app-shell.estreita .nc-panel:has(.nc-split.ver-lista) > .nc-panel-toolbar > .nc-btn { display: none; }
-.app-shell.estreita .nc-panel:has(.nc-split.ver-detalhe) > .nc-panel-toolbar:has(> .nc-btn) { display: flex; flex-wrap: nowrap; overflow-x: auto; }
-.app-shell.estreita .nc-panel:has(.nc-split.ver-detalhe) > .nc-panel-toolbar > :not(.nc-btn) { display: none; }
-.app-shell.estreita .nc-panel:has(.nc-split.ver-detalhe) > .nc-panel-toolbar > .nc-btn { flex: 0 0 auto; }
+.app-shell.estreita .nc-panel:has(.nc-split.ver-lista) > .nc-panel-toolbar .nc-toolbar-linha > .nc-btn { display: none; }
+.app-shell.estreita .nc-panel:has(.nc-split.ver-detalhe) > .nc-panel-toolbar:has(> .nc-toolbar-linha > .nc-btn) { display: flex; flex-wrap: nowrap; }
+.app-shell.estreita .nc-panel:has(.nc-split.ver-detalhe) > .nc-panel-toolbar > :not(.nc-toolbar-linha),
+.app-shell.estreita .nc-panel:has(.nc-split.ver-detalhe) > .nc-panel-toolbar > .nc-toolbar-linha > :not(.nc-btn) { display: none; }
+.app-shell.estreita .nc-panel:has(.nc-split.ver-detalhe) > .nc-panel-toolbar .nc-toolbar-linha > .nc-btn { flex: 0 0 auto; }
 /* Conversa aberta: o cabeçalho do chat já tem as ações (Resolver, ⋮).
    A barra da lista (Horário, Conectar…) só roubaria altura. */
 .app-shell.estreita .nc-panel:has(.nc-split.ver-detalhe > .nc-chat) > .nc-panel-toolbar.nc-panel-toolbar { display: none; }
@@ -494,7 +495,7 @@ body:has(.app-shell.compacta) .toast {
 /* ---------- Folha (modal) e grade: teto no tablet ---------- */
 .app-shell.compacta:not(.estreita) .nc-dialog { max-width: 640px; margin-inline: auto; }
 .app-shell.compacta:not(.estreita) .grade-app .channel-grid { max-width: 720px; margin-inline: auto; }
-.app-shell.estreita .nc-dialog { padding: 18px var(--nc-m-gutter) calc(14px + var(--nc-safe-bottom)); }
+.app-shell.estreita .nc-dialog { padding: 18px 16px calc(14px + var(--nc-safe-bottom)); }
 
 /* ---------- Início ---------- */
 .app-shell.estreita .nc-saudacao h1 { font-size: 26px; }
@@ -503,3 +504,105 @@ body:has(.app-shell.compacta) .toast {
 .app-shell.estreita .grade-app .channel-grid { gap: 10px; }
 .app-shell.estreita .grade-app .channel-icon { width: 36px; height: 36px; }
 .app-shell.estreita .grade-app .channel { aspect-ratio: 1 / .9; }
+
+/* =========================================================
+   TETO DA ÁREA DE CIMA — regra de docs/regra-celular.md
+   =========================================================
+   Celular: acima da lista ficam no máximo
+     cabeçalho 52 + barra 152 (três linhas) = 204 px fixos,
+   e as métricas (que rolam junto com a lista) no máximo 2 linhas
+   de 40 px. NcPanel já separa a barra; aqui só o desenho.
+   ========================================================= */
+.nc-toolbar-linha { display: contents; }
+
+.app-shell.estreita .nc-panel-toolbar { flex-wrap: wrap; }
+.app-shell.estreita .nc-panel-toolbar > .nc-tabs { flex: 1 1 100%; }
+.app-shell.estreita .nc-panel-toolbar > .nc-field.grow { flex: 1 1 0; min-width: 0; order: 1; }
+.app-shell.estreita .nc-panel-toolbar > .nc-more { order: 2; }
+.app-shell.estreita .nc-toolbar-linha {
+  order: 3; flex: 1 1 100%; min-width: 0;
+  display: flex; align-items: center; gap: 6px; flex-wrap: nowrap;
+  overflow-x: auto; scrollbar-width: none;
+  margin-inline: calc(-1 * var(--nc-m-gutter)); padding-inline: var(--nc-m-gutter);
+  -webkit-mask-image: linear-gradient(90deg, #000 88%, transparent);
+          mask-image: linear-gradient(90deg, #000 88%, transparent);
+}
+.app-shell.estreita .nc-toolbar-linha::-webkit-scrollbar { display: none; }
+.app-shell.estreita .nc-toolbar-linha > * { flex: 0 0 auto; order: 0; }
+.app-shell.estreita .nc-toolbar-linha .nc-chips { display: contents; }
+.app-shell.estreita .nc-toolbar-linha .nc-chips > * { flex: 0 0 auto; }
+.app-shell.estreita .nc-toolbar-linha .nc-chip,
+.app-shell.estreita .nc-toolbar-linha .nc-btn { min-height: 36px; padding: 0 12px; font-size: 13.5px; }
+.app-shell.estreita .nc-toolbar-linha .nc-btn.icon { width: 36px; padding: 0; }
+.app-shell.estreita .nc-toolbar-linha .nc-tag { padding: 6px 10px; font-size: 12.5px; }
+.app-shell.estreita .nc-toolbar-linha > div:has(.nc-field) { flex: 0 0 auto; max-width: 62%; }
+.app-shell.estreita .nc-toolbar-linha .nc-field { min-height: 36px; padding: 0 12px; }
+.app-shell.estreita .nc-toolbar-linha .nc-field select { font-size: 14px; }
+
+/* Métricas no celular: cada uma é UMA linha (rótulo · número).
+   A dica sai — ela continua no desktop e no detalhe. */
+.app-shell.estreita .nc-metrics { gap: 6px; margin-bottom: 10px; }
+.app-shell.estreita .nc-metric {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  min-height: 40px; padding: 6px 12px; border-radius: 14px;
+}
+.app-shell.estreita .nc-metric small {
+  min-width: 0; font-size: 12px; line-height: 1.2;
+  /* rótulo longo quebra em 2 linhas em vez de virar "Falta re…" */
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere;
+}
+.app-shell.estreita .nc-metric strong { margin: 0; font-size: 18px; flex: 0 0 auto; }
+.app-shell.estreita .nc-metric span { display: none; }
+
+/* =========================================================
+   FORMULÁRIOS NO CELULAR — um ritmo só (dez/2026)
+   =========================================================
+   No desktop o corpo do modal é uma grade com espaço fixo entre
+   linhas. No celular não havia régua nenhuma: rótulo colado no
+   campo de cima, buraco depois de cada ajuda, a sugestão do fluxo
+   guiado virando um ovo (cápsula com três linhas), foto e avatar
+   desalinhados. Aqui o corpo vira UMA coluna com espaço fixo:
+     14 px entre campos · 6 px rótulo→campo · 4 px campo→ajuda
+     20 px antes de uma seção.
+   ========================================================= */
+.app-shell.compacta .nc-dialog-corpo { display: flex; flex-direction: column; gap: 14px; }
+.app-shell.compacta .nc-dialog-corpo > *,
+.app-shell.compacta .nc-dialog-corpo .nc-section > * { margin-top: 0; margin-bottom: 0; min-width: 0; }
+.app-shell.compacta .nc-dialog-corpo .nc-form-row { display: contents; }
+.app-shell.compacta .nc-dialog-corpo .nc-section { display: flex; flex-direction: column; gap: 14px; margin: 6px 0 0; }
+.app-shell.compacta .nc-dialog-corpo .nc-section > h3 { margin: 0 0 -4px; font-size: 16px; }
+.app-shell.compacta .nc-dialog-corpo .nc-campo-topo { margin: 0 0 6px 2px; }
+.app-shell.compacta .nc-dialog-corpo :is(.nc-campo-ajuda, .nc-campo-erro, .nc-campo-aviso, .nc-campo-ok) { margin-top: 5px; font-size: 12.5px; line-height: 1.35; }
+.app-shell.compacta .nc-dialog-corpo .nc-label { margin-left: 2px; }
+.app-shell.compacta .nc-dialog-corpo .nc-chips { align-items: center; gap: 10px; }
+.app-shell.compacta .nc-dialog-corpo .nc-chips > .nc-avatar { width: 44px; height: 44px; flex: 0 0 auto; }
+.app-shell.compacta .nc-dialog-description { margin-bottom: 2px; }
+
+/* Sugestão do fluxo guiado: cartão, não cápsula (cápsula com três
+   linhas vira um ovo). Ícone e texto numa linha, botão embaixo. */
+.app-shell.compacta .nc-retomar {
+  display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: start; gap: 4px 10px;
+  padding: 12px 14px; margin: 0; border-radius: var(--nc-radius-sm);
+}
+.app-shell.compacta .nc-retomar > svg { width: 20px; height: 20px; margin-top: 1px; }
+.app-shell.compacta .nc-retomar strong { font-size: 14px; line-height: 1.3; }
+.app-shell.compacta .nc-retomar small { font-size: 12.5px; }
+.app-shell.compacta .nc-retomar > .nc-btn {
+  grid-column: 2; justify-self: start; min-height: 34px; padding: 0 12px; margin-left: -12px;
+  color: var(--nc-accent-solid); font-weight: 650;
+}
+
+/* Abas de rótulo longo (ex.: Backlog): até duas linhas, nunca cortadas */
+.app-shell.estreita .nc-tabs:not(:has(> .nc-tab:nth-child(4))) .nc-tab {
+  white-space: normal; line-height: 1.15; text-align: center; padding-block: 4px;
+}
+
+/* Abas que caíram na linha de filtros (segundo grupo) se comportam como chips */
+.app-shell.estreita .nc-toolbar-linha > .nc-tabs { display: contents; }
+.app-shell.estreita .nc-toolbar-linha .nc-tab {
+  flex: 0 0 auto; min-height: 36px; padding: 0 12px; font-size: 13.5px; white-space: nowrap;
+  border: 1px solid var(--nc-border); background: var(--nc-reflex-forte);
+}
+
+/* Cronograma: o rótulo do primeiro mês não sai pela esquerda */
+.app-shell.compacta .nc-gantt-eixo em:first-of-type { transform: none; }

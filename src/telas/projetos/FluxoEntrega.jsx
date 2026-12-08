@@ -7,6 +7,7 @@ import {
 import { useCollection, iniciais, concluida } from '../../dados/store.js';
 import { lerBR } from '../../dados/datas.js';
 import { arquivada } from '../tarefas/regras.js';
+import { qtd } from '../../dados/texto.js';
 
 /* Fluxo de entrega: as métricas de Kanban do RainByte, todas
    calculadas das datas que o quadro grava ao mover um card.
@@ -105,7 +106,7 @@ export default function FluxoEntrega({ nav, onIr, canal }) {
       </NcStage>
       <NcDock
         nav={nav}
-        context={{ Icon: Activity, title: m.lead != null ? `Lead time de ${decimal(m.lead)} dias` : 'Lead time ainda sem dados', subtitle: `${m.envelhecidas.length} tarefa(s) envelhecida(s)` }}
+        context={{ Icon: Activity, title: m.lead != null ? `Lead time de ${decimal(m.lead)} dias` : 'Lead time ainda sem dados', subtitle: `${m.envelhecidas.length} ${qtd(m.envelhecidas.length, 'tarefa envelhecida', 'tarefas envelhecidas')}` }}
         action={{ Icon: KanbanSquare, title: 'Abrir o quadro', subtitle: 'Destravar o que está parado', onClick: () => onIr('tarefas') }}
       />
     </>

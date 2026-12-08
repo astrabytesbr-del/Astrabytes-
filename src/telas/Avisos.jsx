@@ -8,6 +8,7 @@ import {
 } from '../neo';
 import { useCollection, store, registrar } from '../dados/store.js';
 import { meusAvisos, quandoAviso, alertasAutomaticos } from './tarefas/regras.js';
+import { qtd } from '../dados/texto.js';
 
 /* Central de avisos — a tela do sino (NotificacoesView).
    Notificação não é mensagem, não é auditoria, não é pendência e
@@ -94,7 +95,7 @@ export default function Avisos({ nav, onAviso, onIr, canal }) {
                     const pendentes = notificacoes.filter((n) => !n.lido);
                     pendentes.forEach((n) => store.update('notificacoes', n.id, { lido: true, lido_em: new Date().toISOString() }));
                     // Leitura vai para a Auditoria (categoria leitura), como no original.
-                    registrar({ categoria: 'leitura', acao: 'ler_todas', colecao: 'notificacoes', texto: `marcou ${pendentes.length} aviso(s) como lido(s)`, meta: { quantidade: pendentes.length } });
+                    registrar({ categoria: 'leitura', acao: 'ler_todas', colecao: 'notificacoes', texto: `marcou ${pendentes.length} ${qtd(pendentes.length, 'aviso', 'avisos')} como lido(s)`, meta: { quantidade: pendentes.length } });
                     onAviso('Tudo marcado como lido.');
                   }}
                 >
@@ -201,8 +202,8 @@ export default function Avisos({ nav, onAviso, onIr, canal }) {
           acaoLabel="Sim, limpar"
           acao={() => {
             lidas.forEach((n) => store.remove('notificacoes', n.id));
-            registrar({ categoria: 'leitura', acao: 'limpar_lidas', colecao: 'notificacoes', texto: `limpou ${lidas.length} aviso(s) lido(s)`, meta: { quantidade: lidas.length } });
-            onAviso(`${lidas.length} aviso(s) limpo(s).`);
+            registrar({ categoria: 'leitura', acao: 'limpar_lidas', colecao: 'notificacoes', texto: `limpou ${lidas.length} ${qtd(lidas.length, 'aviso lido', 'avisos lidos')}`, meta: { quantidade: lidas.length } });
+            onAviso(`${lidas.length} ${qtd(lidas.length, 'aviso limpo', 'avisos limpos')}.`);
             setLimpando(false);
           }}
           onClose={() => setLimpando(false)}
