@@ -309,3 +309,197 @@ body:has(.app-shell.compacta) {
   height: calc(96dvh / var(--nc-escala)); max-height: calc(96dvh / var(--nc-escala));
 }
 .app-shell.compacta .nc-dialog.amplo.amplo > .nc-dialog-actions { position: static; margin: 12px -18px calc(-18px - var(--nc-safe-bottom)); }
+
+/* =========================================================
+   PADRÃO COMPACTO DO CELULAR — dez/2026
+   =========================================================
+   Uma régua só para todas as telas no celular. Três ideias:
+
+   1. A tela é do conteúdo. No celular o painel deixa de ser
+      "cartão dentro do palco": encosta nas bordas, sem moldura,
+      e os cartões de linha passam a ser a única superfície.
+      Ganha ~26 px de largura em toda tela.
+   2. Controles com teto. Nada passa de 44 px de altura no
+      celular (alvo de toque mínimo de 40 px, Fonte 31) e nenhum
+      componente cresce sem limite (FAB, aviso, menu, folha).
+   3. Nada sai da tela. Abas dividem a largura; filtros rolam
+      numa linha; ⋮ fica na linha da busca; menus se alinham
+      para dentro da tela; números truncam em vez de cortar.
+   ========================================================= */
+
+.app-shell.compacta {
+  --nc-m-gutter: 12px;          /* margem lateral única */
+  --nc-m-controle: 44px;        /* busca, botão, campo */
+  --nc-m-controle-sm: 38px;     /* chip, botão pequeno, aba */
+  --nc-m-cabecalho: 52px;
+  --nc-m-nav: 58px;
+}
+
+/* ---------- Cabeçalho: 52 px, botões de 40 ---------- */
+.app-shell.compacta .nc-mh { min-height: var(--nc-m-cabecalho); padding: 4px 10px; gap: 8px; }
+.app-shell.compacta .nc-mh-voltar,
+.app-shell.compacta .nc-mh-util { width: 40px; height: 40px; }
+.app-shell.compacta .nc-mh-voltar svg,
+.app-shell.compacta .nc-mh-util svg { width: 19px; height: 19px; }
+.app-shell.compacta .nc-mh-texto strong { font-size: 16px; }
+.app-shell.compacta .nc-mh-texto small { font-size: 11.5px; }
+.app-shell.compacta .nc-mh-badge { top: -2px; right: -2px; }
+
+/* ---------- Barra inferior: 58 px ---------- */
+.app-shell.compacta .nc-mnav-item { min-height: var(--nc-m-nav); padding: 4px 2px; }
+.app-shell.compacta .nc-mnav-item.central .nc-mnav-icone { width: 42px; height: 42px; }
+.app-shell.compacta .nc-mnav-rotulo { font-size: 10.5px; }
+
+/* ---------- Palco e painel: sem moldura no celular ---------- */
+.app-shell.estreita .work-stage { padding: 0; }
+.app-shell.estreita .nc-panel {
+  margin: 0; border: 0; border-radius: 0; box-shadow: none; background: transparent;
+}
+.app-shell.estreita .nc-panel-body { padding: 10px var(--nc-m-gutter) 12px; }
+.app-shell.estreita .nc-panel-body.flush { padding: 0; }
+.app-shell.estreita .nc-split > :first-child { padding-inline: var(--nc-m-gutter); }
+
+/* ---------- Barra de ferramentas ---------- */
+.app-shell.compacta .nc-panel-toolbar { padding: 8px var(--nc-m-gutter); gap: 8px; }
+/* 1ª linha: abas; 2ª: busca + ⋮ + estado; 3ª: filtros. */
+.app-shell.compacta .nc-panel-toolbar > .nc-tabs { order: 0; }
+.app-shell.compacta .nc-panel-toolbar > .nc-field.grow { order: 1; }
+.app-shell.estreita .nc-panel-toolbar > .nc-field.grow { flex: 1 1 150px; }
+.app-shell.estreita .nc-panel-toolbar:has(> .nc-chip) > .nc-field.grow { flex-basis: 100%; }
+.app-shell.estreita .nc-panel-toolbar:has(> .nc-chip) > .nc-more { order: 3; }
+.app-shell.estreita .nc-panel-toolbar > .nc-chip { padding: 0 11px; font-size: 13.5px; }
+.app-shell.compacta .nc-panel-toolbar > .nc-more,
+.app-shell.compacta .nc-panel-toolbar > .nc-tag { order: 2; flex: 0 0 auto; }
+.app-shell.compacta .nc-panel-toolbar > .nc-chips,
+.app-shell.compacta .nc-panel-toolbar > div:has(> .nc-field),
+.app-shell.compacta .nc-panel-toolbar > .nc-chip,
+.app-shell.compacta .nc-panel-toolbar > .nc-btn { order: 3; }
+.app-shell.compacta .nc-panel-toolbar:has(> div > .nc-field) > .nc-field.grow { order: 1; }
+
+/* Abas: dividem a largura e nunca saem da tela */
+.app-shell.estreita .nc-panel-toolbar > .nc-tabs { gap: 4px; }
+.app-shell.estreita .nc-tabs .nc-tab {
+  flex: 1 1 auto; min-width: 0; justify-content: center; gap: 6px;
+  min-height: var(--nc-m-controle-sm); padding: 0 8px; font-size: 14px; white-space: nowrap;
+}
+.app-shell.estreita .nc-tabs .nc-tab > span:not(.nc-tab-contagem) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.app-shell.estreita .nc-tabs .nc-tab svg { display: none; }   /* o rótulo basta; o ícone roubava a largura */
+.app-shell.estreita .nc-tab-contagem { min-width: 20px; height: 20px; padding: 0 6px; font-size: 11px; }
+/* Mais de três abas: rolam, com a borda avisando que há mais */
+.app-shell.estreita .nc-tabs:has(> .nc-tab:nth-child(4)) {
+  -webkit-mask-image: linear-gradient(90deg, #000 88%, transparent);
+          mask-image: linear-gradient(90deg, #000 88%, transparent);
+}
+.app-shell.estreita .nc-tabs:has(> .nc-tab:nth-child(4)) .nc-tab { flex: 0 0 auto; padding: 0 12px; }
+
+/* Busca e campos de filtro: 44 px */
+.app-shell.compacta .nc-panel-toolbar .nc-field { min-height: var(--nc-m-controle); padding: 0 14px; gap: 8px; }
+.app-shell.compacta .nc-panel-toolbar .nc-field svg { width: 18px; height: 18px; }
+.app-shell.compacta .nc-panel-toolbar .nc-field input::placeholder { text-overflow: ellipsis; }
+
+/* Filtros: uma linha que rola, nunca três linhas de chips */
+.app-shell.estreita .nc-panel-toolbar > .nc-chips {
+  flex: 1 1 100%; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none;
+  margin-inline: calc(-1 * var(--nc-m-gutter)); padding-inline: var(--nc-m-gutter);
+}
+.app-shell.estreita .nc-panel-toolbar > .nc-chips::-webkit-scrollbar { display: none; }
+.app-shell.estreita .nc-panel-toolbar > .nc-chips {
+  -webkit-mask-image: linear-gradient(90deg, #000 86%, transparent);
+          mask-image: linear-gradient(90deg, #000 86%, transparent);
+}
+.app-shell.estreita .nc-panel-toolbar > .nc-chips > * { flex: 0 0 auto; }
+.app-shell.estreita .nc-panel-toolbar > div:has(> .nc-field) { flex: 1 1 0; min-width: 0; }
+.app-shell.estreita .nc-panel-toolbar > div:has(> .nc-field) select { text-overflow: ellipsis; }
+
+/* ---------- Botões, chips e campos: teto de altura ---------- */
+.app-shell.compacta .nc-btn { min-height: var(--nc-m-controle); padding: 0 18px; font-size: 15px; gap: 8px; max-width: 100%; }
+.app-shell.compacta .nc-btn.sm { min-height: var(--nc-m-controle-sm); padding: 0 14px; font-size: 14px; }
+.app-shell.compacta .nc-btn.icon { min-height: 42px; width: 42px; padding: 0; }
+.app-shell.compacta .nc-btn.icon.sm { min-height: 40px; width: 40px; }
+.app-shell.compacta .nc-btn svg { width: 18px; height: 18px; }
+.app-shell.compacta .nc-chip { min-height: 36px; padding: 0 13px; font-size: 14px; }
+.app-shell.compacta .nc-field { min-height: 46px; }
+.app-shell.compacta .nc-field.tall { min-height: 96px; }
+.app-shell.compacta .nc-label { font-size: 13.5px; margin-bottom: 5px; }
+.app-shell.compacta .nc-form-row { gap: 12px; margin-bottom: 12px; }
+
+/* ---------- Métricas: grade 2 × 2, nada cortado ---------- */
+.app-shell.estreita .nc-metrics {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px;
+  overflow: visible; margin-bottom: 12px;
+}
+.app-shell.estreita .nc-metric { padding: 10px 12px; border-radius: var(--nc-radius-sm); min-width: 0; }
+.app-shell.estreita .nc-metric:last-child:nth-child(odd) { grid-column: 1 / -1; }
+.app-shell.estreita .nc-metric small { font-size: 12.5px; }
+.app-shell.estreita .nc-metric strong { margin-top: 2px; font-size: 20px; overflow: hidden; text-overflow: ellipsis; }
+.app-shell.estreita .nc-metric span { margin-top: 2px; font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* Tablet: as (até) quatro métricas cabem numa linha, sem carrossel */
+.app-shell.compacta:not(.estreita) .nc-metrics {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); overflow: visible;
+}
+.app-shell.compacta:not(.estreita) .nc-metric { padding: 12px 16px; }
+
+/* ---------- Linhas: o nome tem prioridade sobre as etiquetas ---------- */
+.app-shell.estreita .nc-row { min-height: 56px; padding: 10px 12px; gap: 10px; }
+.app-shell.estreita .nc-row-side {
+  flex: 0 0 auto; max-width: 44%; min-width: 0;
+  flex-direction: column; align-items: flex-end; justify-content: center; gap: 4px;
+}
+.app-shell.estreita .nc-row-side > * { max-width: 100%; }
+.app-shell.estreita .nc-row-side > :not(.nc-tag):not(small) { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 4px; }
+.app-shell.estreita .nc-row-side .nc-tag { padding: 2px 8px; font-size: 12px; overflow: hidden; text-overflow: ellipsis; }
+.app-shell.estreita .nc-row-side > small,
+.app-shell.estreita .nc-row-side > span:not(.nc-tag) { font-size: 12px; white-space: nowrap; }
+
+/* ---------- Botão flutuante: com teto ---------- */
+.app-shell.compacta .nc-fab {
+  min-height: 48px; padding: 0 18px 0 14px; font-size: 14.5px; gap: 6px;
+  max-width: min(260px, calc(100% - 28px)); right: calc(12px + var(--nc-safe-right)); bottom: 12px;
+}
+.app-shell.compacta .nc-fab svg { width: 20px; height: 20px; }
+.app-shell.compacta:has(.nc-fab) .nc-panel-body:not(.flush),
+.app-shell.compacta:has(.nc-fab) .nc-split > :first-child,
+.app-shell.compacta:has(.nc-fab) .menu-stage.grade-app { padding-bottom: 72px; }
+
+/* ---------- Aviso: faixa acima da barra, nunca bolha no meio ---------- */
+.app-shell.compacta .toast,
+.app-shell.compacta ~ .toast,
+body:has(.app-shell.compacta) .toast {
+  bottom: calc(var(--nc-m-nav, 58px) + 76px + var(--nc-safe-bottom));
+  width: max-content; max-width: calc(100vw / var(--nc-escala) - 24px);
+  padding: 11px 18px; border-radius: 18px; font-size: 14px; line-height: 1.3; text-align: left;
+}
+
+/* ---------- Menu ⋮: sempre dentro da tela ---------- */
+.app-shell.compacta .nc-more-menu {
+  min-width: min(244px, calc(100vw / var(--nc-escala) - 24px));
+  max-width: calc(100vw / var(--nc-escala) - 24px);
+}
+.nc-more.esq .nc-more-menu { right: auto; left: 0; }
+
+/* ---------- Conversa: o bloqueio ocupa uma linha, não meia tela ---------- */
+.app-shell.estreita .nc-composer-bloqueio { gap: 8px 10px; padding: 0; }
+.app-shell.estreita .nc-composer-bloqueio > svg { display: none; }
+.app-shell.estreita .nc-composer-bloqueio > span { flex: 1 1 160px; }
+.app-shell.estreita .nc-composer-bloqueio strong { font-size: 14px; }
+.app-shell.estreita .nc-composer-bloqueio small {
+  font-size: 12.5px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+.app-shell.estreita .nc-composer-bloqueio > .nc-btn { min-height: var(--nc-m-controle-sm); padding: 0 14px; font-size: 14px; }
+.app-shell.estreita .nc-chat-head { padding: 8px var(--nc-m-gutter); }
+.app-shell.estreita .nc-chat-body { padding: 12px var(--nc-m-gutter); }
+.app-shell.estreita .nc-bubble { max-width: 88%; }
+
+/* ---------- Folha (modal) e grade: teto no tablet ---------- */
+.app-shell.compacta:not(.estreita) .nc-dialog { max-width: 640px; margin-inline: auto; }
+.app-shell.compacta:not(.estreita) .grade-app .channel-grid { max-width: 720px; margin-inline: auto; }
+.app-shell.estreita .nc-dialog { padding: 18px var(--nc-m-gutter) calc(14px + var(--nc-safe-bottom)); }
+
+/* ---------- Início ---------- */
+.app-shell.estreita .nc-saudacao h1 { font-size: 26px; }
+.app-shell.estreita .nc-resumo-item { min-height: 92px; padding: 10px; border-radius: var(--nc-radius-sm); }
+.app-shell.estreita .nc-resumo-item strong { font-size: 22px; }
+.app-shell.estreita .grade-app .channel-grid { gap: 10px; }
+.app-shell.estreita .grade-app .channel-icon { width: 36px; height: 36px; }
+.app-shell.estreita .grade-app .channel { aspect-ratio: 1 / .9; }

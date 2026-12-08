@@ -35,6 +35,7 @@ export function NcMore({ rotulo, acoes, Icone = EllipsisVertical, nomeBotao, aci
   const [aberto, setAberto] = useState(false);
   const [virar, setVirar] = useState(false);   // sem espaço embaixo: abre para cima
   const [teto, setTeto] = useState(null);      // altura máxima (rola por dentro se não couber)
+  const [esq, setEsq] = useState(false);       // sem espaço à esquerda do botão: alinha pela esquerda
   const caixa = useRef(null);
   const botao = useRef(null);
   const menu = useRef(null);
@@ -42,7 +43,7 @@ export function NcMore({ rotulo, acoes, Icone = EllipsisVertical, nomeBotao, aci
   /* Perto do pé da área que rola (ex.: última bolha da conversa) o menu
      seria cortado: mede antes de pintar e, se não cabe, abre para cima. */
   useLayoutEffect(() => {
-    if (!aberto || !menu.current || !botao.current) { setVirar(false); setTeto(null); return; }
+    if (!aberto || !menu.current || !botao.current) { setVirar(false); setTeto(null); setEsq(false); return; }
     let area = botao.current.parentElement;
     while (area && area !== document.body && !/(auto|scroll|hidden)/.test(getComputedStyle(area).overflowY)) area = area.parentElement;
     const caixaArea = area && area !== document.body ? area.getBoundingClientRect() : { top: 0, bottom: window.innerHeight };
@@ -56,6 +57,10 @@ export function NcMore({ rotulo, acoes, Icone = EllipsisVertical, nomeBotao, aci
     setVirar(paraCima && !acima);
     const espaco = paraCima ? emCima : embaixo;
     setTeto(alto > espaco ? Math.max(120, espaco) : null);
+    /* Botão perto da borda esquerda (ex.: ⋮ no começo da barra do
+       celular): o menu alinhado pela direita sairia da tela. */
+    const largura = menu.current.offsetWidth;
+    setEsq(!acima && b.right - largura < 8);
   }, [aberto, acima]);
 
   useEffect(() => {
@@ -76,7 +81,7 @@ export function NcMore({ rotulo, acoes, Icone = EllipsisVertical, nomeBotao, aci
   const visiveis = acoes.filter((a) => !a.proibida);
 
   return (
-    <span className={`nc-more${acima ? ' acima' : ''}${virar ? ' virado' : ''}`} ref={caixa}>
+    <span className={`nc-more${acima ? ' acima' : ''}${virar ? ' virado' : ''}${esq ? ' esq' : ''}`} ref={caixa}>
       <button
         ref={botao}
         type="button"
